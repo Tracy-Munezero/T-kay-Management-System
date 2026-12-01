@@ -1,0 +1,52 @@
+.admin-roles-grid {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.37fr) minmax(0, 1fr);
+  gap: var(--space-default);
+}
+.admin-roles-panel { min-width: 0; padding: var(--space-default); box-shadow: 0 0.3rem 1rem #102b3909; }
+.admin-roles-panel h2 { font-size: var(--font-medium); }
+.role-details { display: grid; align-content: start; gap: var(--space-default); min-width: 0; }
+.role-directory-search { margin-top: var(--space-small); }
+.role-list { display: grid; gap: var(--space-tiny); list-style: none; padding: 0; margin-top: var(--space-small); }
+.role-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  gap: var(--space-tiny);
+  align-items: start;
+  padding: var(--space-small);
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  border-radius: 0.5rem;
+  background: #f5f8f8;
+  color: var(--ink);
+  font-size: var(--font-default);
+  text-align: start;
+}
+.role-list button[aria-pressed="true"] { background: #dbeaf1; border-inline-start-color: var(--blue); }
+.role-list button:hover { background: #e8f1f4; }
+.role-list small { grid-column: 1 / -1; font-size: var(--font-tiny); }
+.role-list .admin-status { white-space: nowrap; font-size: var(--font-tiny); }
+.role-more { display: block; margin: var(--space-default) auto 0; font-size: var(--font-default); }
+.role-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-small);
+  margin-top: var(--space-default);
+  font-size: var(--font-tiny);
+}
+.role-metadata div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-tiny); }
+.role-metadata dt { color: var(--muted); }
+.role-metadata dd { font-weight: 700; }
+.role-save-notice { margin-top: var(--space-small); color: #086860; font-size: var(--font-default); }
+.role-details button:disabled { opacity: 0.6; cursor: default; }
+.role-matrix { margin-top: var(--space-default); }
+.role-matrix :is(td, th):not(:first-child) { width: 4.5rem; text-align: center; }
+.role-matrix th[scope="row"] { background: transparent; text-transform: none; color: var(--ink); }
+.role-matrix tbody tr:last-child th { border-bottom: 0; }
+.role-matrix input { width: 1.3rem; height: 1.3rem; margin: 0; vertical-align: middle; accent-color: var(--teal); cursor: pointer; }
+
+@media (max-width: 68rem) {
+  .admin-roles-grid { grid-template-columns: minmax(0, 1fr); }
+  .role-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+}
