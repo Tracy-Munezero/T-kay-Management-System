@@ -1,3 +1,4 @@
+import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { AdminButton, AdminSidebar } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
@@ -31,6 +32,48 @@ const initialRoles = [
   })),
 }))
 
+const templates = {
+  'Finance Viewer': ['Finance', 'Reports & Analytics'],
+  'Sales Viewer': ['CRM', 'Sales'],
+  'Procurement Viewer': ['Procurement', 'Inventory'],
+  'Start with no access': [],
+}
+
+function RoleForm({ title, role, onSubmit, onClose }) {
+  const [template, setTemplate] = useState(role ? 'Copy source role' : 'Finance Viewer')
+  const [selected, setSelected] = useState(() => role ? modules.filter((module) => role.permissions[module].length) : templates['Finance Viewer'])
+  return (
+    <AdminActionForm id="role-dialog-title" title={title} description="Start from a secure template, then refine module access after creation."
+      label={title} icon="shield" onSubmit={onSubmit} onClose={onClose} actionsAtTop note="Required fields are marked with *.">
+      <div className="admin-action-fields">
+        <h3>Role definition</h3>
+        <label className="setting-field">Role name *<input name="roleName" placeholder="e.g. Regional Finance Reviewer" defaultValue={role ? role.name + ' copy' : ''} onChange={(event) => event.currentTarget.setCustomValidity('')} required /></label>
+        <label className="setting-field">Description *<textarea name="description" rows={3} placeholder="Describe responsibilities and intended users" defaultValue={role?.description} required /></label>
+      </div>
+      <div className="admin-action-fields">
+        <h3>Base permissions</h3>
+        <label className="setting-field">Permission template *
+          <select name="template" value={template} onChange={(event) => {
+            const value = event.target.value
+            setTemplate(value)
+            setSelected(value === 'Copy source role' ? modules.filter((module) => role.permissions[module].length) : templates[value])
+          }}>
+            {role && <option>Copy source role</option>}
+            {Object.entries(templates).map(([name, access]) => <option key={name} value={name}>{name}{access.length ? ' · Read-only ' + access.join(' and ') : ''}</option>)}
+          </select>
+        </label>
+        <div className="admin-action-banner"><Icon name="shield" /><div><strong>Least privilege recommended</strong><p>Only add Create, Edit, Delete or Approve capabilities required for this role.</p></div></div>
+      </div>
+      <div className="admin-action-fields">
+        <h3>Initial module access</h3>
+        <div className="actions">{modules.map((module) => (
+          <label className="admin-action-check" key={module}><input type="checkbox" name="modules" value={module} checked={selected.includes(module)} onChange={() => setSelected((current) => current.includes(module) ? current.filter((item) => item !== module) : [...current, module])} />{module}</label>
+        ))}</div>
+      </div>
+    </AdminActionForm>
+  )
+}
+
 export default function AdminRolesPage() {
   const [roles, setRoles] = useState(initialRoles)
   const [selectedId, setSelectedId] = useState(1)
@@ -49,9 +92,12 @@ export default function AdminRolesPage() {
 
   useEffect(() => { document.title = 'Roles & permissions | T-Kay Investment Ltd' }, [])
 
+  useEffect(() => {
+    if (dialogTitle && !dialog.current.open) dialog.current.showModal()
+  }, [dialogTitle])
+
   function openDialog(title) {
     setDialogTitle(title)
-    dialog.current.showModal()
   }
 
   function selectRole(id) {
@@ -86,11 +132,13 @@ export default function AdminRolesPage() {
       return
     }
     const id = nextId.current++
-    const duplicate = dialogTitle === 'Duplicate role'
+    const fields = new FormData(form)
+    const selected = fields.getAll('modules')
+    const copy = fields.get('template') === 'Copy source role'
     const newRole = {
       id, name, description: form.elements.description.value.trim(), users: 0,
       custom: true, modified: 'Just now · Demo admin',
-      permissions: duplicate ? role.permissions : Object.fromEntries(modules.map((module) => [module, []])),
+      permissions: Object.fromEntries(modules.map((module) => [module, selected.includes(module) ? (copy && role.permissions[module].length ? [...role.permissions[module]] : ['View']) : []])),
     }
     setRoles((current) => [...current, newRole])
     setQuery('')
@@ -181,16 +229,12 @@ export default function AdminRolesPage() {
         </div>
       </div>
 
-      <dialog ref={dialog} aria-labelledby="role-dialog-title">
-        <h2 id="role-dialog-title">{dialogTitle}</h2>
-        {editingRole ? (
-          <form className="admin-dialog-form" key={dialogTitle + role.id} onSubmit={addRole}>
-            <label>Role name<input name="roleName" defaultValue={dialogTitle === 'Duplicate role' ? role.name + ' copy' : ''} onChange={(event) => event.currentTarget.setCustomValidity('')} required /></label>
-            <label>Description<input name="description" defaultValue={dialogTitle === 'Duplicate role' ? role.description : ''} /></label>
-            <button type="submit" className="button primary">{dialogTitle}</button>
-          </form>
-        ) : <p>{dialogTitle === 'Notifications' ? 'You have no demo notifications.' : 'This feature is pending integration.'}</p>}
-        <form method="dialog"><button className="button secondary">Close</button></form>
+      <dialog ref={dialog} className={editingRole ? 'admin-action-dialog' : undefined} aria-labelledby="role-dialog-title" onClose={() => setDialogTitle('')}>
+        {editingRole ? <RoleForm key={dialogTitle + role.id} title={dialogTitle} role={dialogTitle === 'Duplicate role' ? role : null} onSubmit={addRole} onClose={() => dialog.current.close()} /> : <>
+          <h2 id="role-dialog-title">{dialogTitle}</h2>
+          <p>{dialogTitle === 'Notifications' ? 'You have no demo notifications.' : 'This feature is pending integration.'}</p>
+          <form method="dialog"><button className="button secondary">Close</button></form>
+        </>}
       </dialog>
     </main>
   )

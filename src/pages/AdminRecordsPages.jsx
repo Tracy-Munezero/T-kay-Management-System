@@ -12,15 +12,15 @@ const tones = {
   Medium: 'purple', Warning: 'Locked', Info: 'Invited',
 }
 
-function Badge({ value }) {
+export function Badge({ value }) {
   return value ? <span className="admin-status" data-status={tones[value]}>{value}</span> : <span aria-label="No access">—</span>
 }
 
-function Search({ label, value, onChange }) {
+export function Search({ label, value, onChange }) {
   return <label className="admin-search"><Icon name="search" /><input type="search" aria-label={label} placeholder={label + '…'} value={value} onChange={(event) => onChange(event.target.value)} /></label>
 }
 
-function Select({ label, empty, values, value, onChange, visible = false }) {
+export function Select({ label, empty, values, value, onChange, visible = false }) {
   return (
     <label className="records-select">
       {visible && <span>{label}</span>}
@@ -32,7 +32,7 @@ function Select({ label, empty, values, value, onChange, visible = false }) {
   )
 }
 
-function Metrics({ items }) {
+export function Metrics({ items }) {
   return (
     <div className="admin-metrics" aria-label="Illustrative summary">
       {items.map(([title, value, detail, icon, tone]) => (
@@ -45,7 +45,7 @@ function Metrics({ items }) {
   )
 }
 
-function Table({ label, headers, rows }) {
+export function Table({ label, headers, rows }) {
   return (
     <div className="admin-table records-table" tabIndex={0} role="region" aria-label={label}>
       <table>
@@ -58,7 +58,7 @@ function Table({ label, headers, rows }) {
   )
 }
 
-function Notice({ title, children, danger = false }) {
+export function Notice({ title, children, danger = false }) {
   return (
     <div className={`records-notice${danger ? ' records-danger' : ''}`}>
       <Icon name="warning" /><div><strong>{title}</strong>{children && <p>{children}</p>}</div>
@@ -66,7 +66,7 @@ function Notice({ title, children, danger = false }) {
   )
 }
 
-function RecordsPage({ title, active, description, query, setQuery, searchLabel, actions, children, modal, setModal, modalData }) {
+export function RecordsPage({ title, active, description, query, setQuery, searchLabel, actions, children, modal, setModal, modalData }) {
   const dialog = useRef(null)
 
   useEffect(() => { document.title = title + ' | T-Kay Investment Ltd' }, [title])
@@ -89,10 +89,12 @@ function RecordsPage({ title, active, description, query, setQuery, searchLabel,
         <div className="admin-heading"><div><h1>{title}</h1><p>{description}</p></div><div className="actions">{actions}</div></div>
         {children}
       </div>
-      <dialog ref={dialog} aria-labelledby="records-dialog-title" onClose={() => setModal(null)}>
-        <h2 id="records-dialog-title">{modal?.title}</h2>
-        {typeof modal?.body === 'function' ? modal.body(modalData) : modal?.body}
-        <form method="dialog"><button className="button secondary">Close</button></form>
+      <dialog ref={dialog} className={modal?.form ? 'admin-action-dialog' : undefined} aria-labelledby="records-dialog-title" onClose={() => setModal(null)}>
+        {modal?.form ? modal.form(() => dialog.current.close(), modalData) : <>
+          <h2 id="records-dialog-title">{modal?.title}</h2>
+          {typeof modal?.body === 'function' ? modal.body(modalData) : modal?.body}
+          <form method="dialog"><button className="button secondary">Close</button></form>
+        </>}
       </dialog>
     </main>
   )
@@ -100,6 +102,65 @@ function RecordsPage({ title, active, description, query, setQuery, searchLabel,
 
 const options = (rows, index) => [...new Set(rows.map((row) => row[index]))].sort()
 const includes = (values, query) => values.join(' ').toLowerCase().includes(query.trim().toLowerCase())
+
+function AccessRequestReview({ requests, assignments, lastChange, onDecide, onClose }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const request = requests.find(({ id }) => id === selectedId) ?? requests[0]
+  const assignment = request && assignments.find(([name]) => name === request.name)
+  const current = assignment?.[3][moduleNames.indexOf(request.module)]
+  const keepsFullAccess = current === 'Full' && request.level !== 'Full'
+
+  return (
+    <form className="admin-action-form" onSubmit={(event) => {
+      event.preventDefault()
+      const decision = event.nativeEvent.submitter?.value
+      if (request && (decision === 'approve' || decision === 'decline')) onDecide(request, decision === 'approve')
+    }}>
+      <header className="user-editor-header">
+        <div><h2 id="records-dialog-title">Review access requests</h2><p>Review proposed changes before applying them to the access matrix.</p></div>
+        <AdminButton aria-label="Close access request review" onClick={onClose}>✕</AdminButton>
+      </header>
+      <div className="user-editor-body">
+        {request ? (
+          <>
+            <div className="admin-action-banner"><Icon name="shield" /><div><strong>{requests.length} awaiting review</strong><p>Approving updates the demo matrix. Declining keeps the current access.</p></div></div>
+            <div className="admin-action-fields">
+              <h3>Pending requests</h3>
+              <ul className="records-request-list">
+                {requests.map((item) => (
+                  <li key={item.id}>
+                    <button type="button" className="records-request-option" aria-pressed={item.id === request.id} onClick={() => setSelectedId(item.id)}>
+                      <strong>{item.title}</strong><small>{item.name} · {item.module}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="admin-action-fields">
+              <h3>Requested change</h3>
+              <dl className="admin-policy-diff">
+                <div><dt>User or role</dt><dd>{request.name}</dd></div>
+                <div><dt>Module</dt><dd>{request.module}</dd></div>
+                <div><dt>Scope</dt><dd>{assignment?.[2] ?? '—'}</dd></div>
+                <div><dt>Current access</dt><dd>{current || 'No access'}</dd></div>
+                <div><dt>Requested access</dt><dd>{request.level}</dd></div>
+              </dl>
+              {keepsFullAccess && <small>Full access already includes this permission. Approval keeps Full access in place.</small>}
+            </div>
+          </>
+        ) : <div className="admin-action-banner"><Icon name="check" /><div><strong>All requests reviewed</strong><p>There are no pending requests in this preview.</p></div></div>}
+        <p className="records-caption" role="status">{lastChange}</p>
+      </div>
+      <footer className="user-editor-footer"><div className="actions">
+        <AdminButton onClick={onClose}>{request ? 'Cancel' : 'Close'}</AdminButton>
+        {request && <>
+          <button type="submit" className="button secondary" value="decline">Decline request</button>
+          <button type="submit" className="button primary" value="approve"><Icon name="check" />Approve request</button>
+        </>}
+      </div></footer>
+    </form>
+  )
+}
 
 export function ModuleAccessPage() {
   const [query, setQuery] = useState('')
@@ -131,20 +192,16 @@ export function ModuleAccessPage() {
 
   return (
     <RecordsPage title="Module access control" active="Module Access" description="Review role and user access across protected business modules."
-      query={query} setQuery={setQuery} searchLabel="Search users or roles" modal={modal} setModal={setModal} modalData={requests}
+      query={query} setQuery={setQuery} searchLabel="Search users or roles" modal={modal} setModal={setModal} modalData={{ requests, assignments, lastChange }}
       actions={<><AdminButton icon="download" onClick={() => downloadCsv('t-kay-access-matrix.csv', headers, rows)}>Export matrix</AdminButton>
-        <AdminButton icon="logs" primary onClick={() => setModal({ title: 'Review requests', body: (pending) => pending.length ? (
-          <ul className="records-request-list">{pending.map((request) => (
-            <li key={request.id}><strong>{request.title}</strong><small>{request.name} · {request.module}</small>
-              <div className="actions"><AdminButton primary onClick={() => decide(request, true)}>Approve</AdminButton><AdminButton onClick={() => decide(request, false)}>Decline</AdminButton></div>
-            </li>
-          ))}</ul>
-        ) : <p>No sample requests are awaiting review.</p> })}>Review requests</AdminButton></>}>
+        <AdminButton icon="logs" primary onClick={() => setModal({ form: (close, review) => (
+          <AccessRequestReview {...review} onClose={close} onDecide={decide} />
+        ) })}>Review requests</AdminButton></>}>
       <Metrics items={[
         ['Access assignments', '1,486', 'Across 248 users', 'key', 'Invited'],
         ['Direct grants', '31', '12.5% of accounts', 'userAdd', 'purple'],
         ['Restrictions', '18', 'Data and location scope', 'shield', 'Locked'],
-        ['Pending changes', 6 + requests.length, 'Illustrative total', 'activity', 'teal'],
+        ['Pending changes', requests.length, 'Awaiting demo review', 'activity', 'teal'],
       ]} />
       <section className="card admin-directory" aria-labelledby="matrix-heading">
         <h2 id="matrix-heading">User &amp; role access matrix</h2><p className="records-caption">Effective permissions · inheritance and direct grants combined</p>
@@ -210,7 +267,7 @@ export function AccessLogsPage() {
   )
 }
 
-function EventDetails({ labels, values }) {
+export function EventDetails({ labels, values }) {
   return <dl className="records-details">{labels.map((label, index) => <div key={label}><dt>{label}</dt><dd>{values[index]}</dd></div>)}</dl>
 }
 

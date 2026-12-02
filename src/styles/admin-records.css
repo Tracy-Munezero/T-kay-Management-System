@@ -47,3 +47,19 @@
 }
 
 .matrix-footer { justify-content: flex-end; }
+
+.admin-action-form .records-request-list { margin: 0; gap: var(--space-tiny); }
+.records-request-option {
+  display: grid;
+  gap: 0.2em;
+  width: 100%;
+  padding: var(--space-small);
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  color: var(--ink);
+  background: #f5f8f8;
+  text-align: start;
+  font-size: var(--font-default);
+}
+.records-request-option[aria-pressed="true"] { border-color: var(--blue); background: #dbeaf1; }
+.records-request-option small { font-size: var(--font-tiny); }

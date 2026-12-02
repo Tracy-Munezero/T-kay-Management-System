@@ -44,6 +44,29 @@
 .admin-layout svg { flex: none; }
 .admin-sidebar-end { display: grid; gap: var(--space-small); margin-top: auto; }
 .admin-logout { justify-content: start; color: var(--ink); background: #b6c6cc; }
+.admin-logout-dialog {
+  width: min(20rem, calc(100% - var(--space-large)));
+  padding: var(--space-medium);
+  text-align: center;
+  box-shadow: 0 0.75rem 2rem #102b3926;
+}
+.admin-logout-dialog h2 { font-size: var(--font-medium); }
+.admin-logout-dialog .actions {
+  justify-content: center;
+  margin-top: var(--space-default);
+}
+.admin-logout-icon {
+  display: grid;
+  place-items: center;
+  width: var(--space-enormous);
+  aspect-ratio: 1;
+  margin: 0 auto var(--space-small);
+  border-radius: 50%;
+  background: #fde8e8;
+  color: #b42332;
+}
+.admin-logout-confirm { color: white; background: #b42332; }
+
 .admin-support p { margin-top: var(--space-tiny); font-size: var(--font-tiny); }
 .admin-content { min-width: 0; padding: var(--space-medium) var(--space-large); }
 .admin-top, .admin-heading, .admin-directory-heading, .admin-pagination {

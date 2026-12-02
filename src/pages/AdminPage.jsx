@@ -1,5 +1,7 @@
+import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { downloadCsv } from '../utils/downloadCsv.js'
+import { AdminPasswordReset, AdminUserProfile, UserEditor } from '../components/AdminUserDetails.jsx'
 import Icon from '../components/Icon.jsx'
 import { AdminButton, AdminSidebar } from '../components/AdminShell.jsx'
 
@@ -12,11 +14,11 @@ const exampleUsers = [
   ['Sarah Ineza', 'Procurement & Supply', 'Procurement Viewer', 'Procurement · Documents', '28 Sep · 11:47', 'Locked'],
   ['Emmanuel Habimana', 'Administration', 'AUCA Project Liaison', 'Documents · Workflows', '27 Sep · 15:31', 'Invited'],
 ].map(([name, department, role, modules, activity, status], index) => ({
-  id: index, name, email: name.toLowerCase().replaceAll(' ', '.') + '@example.com',
+  id: index, name, sampleName: name, email: name.toLowerCase().replaceAll(' ', '.') + '@example.com',
   department, role, modules, activity, status,
 }))
 
-const statuses = ['Active', 'Suspended', 'Locked', 'Invited']
+const statuses = ['Active', 'Suspended', 'Locked', 'Invited', 'Pending']
 const columns = [
   ['name', 'User'], ['department', 'Department'], ['role', 'Role'], ['modules', 'Module access'],
   ['activity', 'Last active'], ['status', 'Status'],
@@ -31,6 +33,8 @@ const pageSize = 7
 
 export default function AdminPage() {
   const [users, setUsers] = useState(exampleUsers)
+  const [profileId, setProfileId] = useState(null)
+  const [editorOpen, setEditorOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [department, setDepartment] = useState('')
   const [role, setRole] = useState('')
@@ -42,7 +46,12 @@ export default function AdminPage() {
   const dialog = useRef(null)
   const search = useRef(null)
 
-  useEffect(() => { document.title = 'User management | T-Kay Investment Ltd' }, [])
+  const profile = users.find((user) => user.id === profileId)
+  useEffect(() => { document.title = (profile?.name ?? 'User management') + ' | T-Kay Investment Ltd' }, [profile?.name])
+
+  useEffect(() => {
+    if (dialogState && !dialog.current.open) dialog.current.showModal()
+  }, [dialogState])
 
   const searchTerm = query.trim().toLowerCase()
   const filtered = users.filter((user) =>
@@ -62,29 +71,26 @@ export default function AdminPage() {
     setPage(1)
   }
 
-  function openDialog(type, user) {
-    setDialogState({ type, user })
-    dialog.current.showModal()
+  function openDialog(type) {
+    setDialogState({ type })
   }
 
-  function addUser(event) {
-    event.preventDefault()
-    const fields = Object.fromEntries(new FormData(event.currentTarget))
-    const user = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.trim()]))
-    const newUser = { ...user, id: nextId.current++, modules: '—', activity: '—', status: 'Invited' }
+  function saveUser(fields) {
+    if (profile) {
+      setUsers((current) => current.map((user) => user.id === profile.id ? { ...user, ...fields } : user))
+      return
+    }
+    const newUser = { ...fields, id: nextId.current++, activity: '—' }
     setUsers((current) => [newUser, ...current])
     setQuery('')
     setDepartment('')
     setRole('')
     setStatus('')
     setPage(1)
-    dialog.current.close()
   }
 
-  function updateStatus(event) {
-    event.preventDefault()
-    const nextStatus = new FormData(event.currentTarget).get('status')
-    setUsers((current) => current.map((user) => user.id === dialogState.user.id ? { ...user, status: nextStatus } : user))
+  function changeAccountStatus(nextStatus, reason = '') {
+    setUsers((current) => current.map((user) => user.id === profile.id ? { ...user, status: nextStatus, restrictionReason: reason } : user))
     dialog.current.close()
   }
 
@@ -94,7 +100,7 @@ export default function AdminPage() {
   }
 
   const dialogType = dialogState?.type
-  const dialogTitle = dialogType === 'user' ? dialogState.user.name : dialogType
+  const isAccountStatusDialog = dialogType === 'Suspend user' || dialogType === 'Reactivate user'
 
   return (
     <main className="admin-layout">
@@ -108,12 +114,13 @@ export default function AdminPage() {
           <div className="admin-top-actions"><small>● Demo workspace</small><AdminButton icon="bell" aria-label="Notifications" onClick={() => openDialog('Notifications')} /><span className="admin-language">EN</span></div>
         </header>
 
+        {profile ? <AdminUserProfile user={profile} onBack={() => setProfileId(null)} onEdit={() => setEditorOpen(true)} onAction={openDialog} /> : <>
         <div className="admin-heading">
           <div><h1>User management</h1><p>Manage people, access assignments and account lifecycle across T-Kay and AUCA.</p></div>
           <div className="actions">
             <AdminButton icon="upload" onClick={() => openDialog('Bulk import')}>Bulk import</AdminButton>
             <AdminButton icon="download" onClick={exportUsers}>Export</AdminButton>
-            <AdminButton icon="userAdd" primary onClick={() => openDialog('Add user')}>Add user</AdminButton>
+            <AdminButton icon="userAdd" primary onClick={() => setEditorOpen(true)}>Add user</AdminButton>
           </div>
         </div>
 
@@ -152,11 +159,11 @@ export default function AdminPage() {
               <thead><tr>{visibleColumns.map(([key, label]) => <th key={key} scope="col">{label}</th>)}<th scope="col" aria-label="Actions" /></tr></thead>
               <tbody>
                 {filtered.slice(start, start + pageSize).map((user) => (
-                  <tr key={user.id}>
+                  <tr key={user.id} className="user-directory-row" onClick={() => setProfileId(user.id)}>
                     {visibleColumns.map(([key]) => (
-                      <td key={key}>{key === 'status' ? <span className="admin-status" data-status={user.status}>{user.status}</span> : user[key]}</td>
+                      <td key={key}>{key === 'status' ? <span className="admin-status" data-status={user.status}>{user.status}</span> : key === 'name' ? <button type="button" className="user-name">{user.name}</button> : user[key]}</td>
                     ))}
-                    <td><AdminButton icon="more" aria-label={`Manage ${user.name}`} onClick={() => openDialog('user', user)} /></td>
+                    <td><AdminButton icon="more" aria-label={`View details for ${user.name}`} /></td>
                   </tr>
                 ))}
                 {!filtered.length && <tr><td colSpan={visibleColumns.length + 1}>No users match your filters.</td></tr>}
@@ -172,25 +179,39 @@ export default function AdminPage() {
             </div>
           </div>
         </section>
+        </>}
       </div>
 
-      <dialog ref={dialog} aria-labelledby="admin-dialog-title" onClose={() => setDialogState(null)}>
-        <h2 id="admin-dialog-title">{dialogTitle}</h2>
-        {dialogType === 'Add user' && (
-          <form className="admin-dialog-form" onSubmit={addUser}>
-            {[['name', 'Full name'], ['email', 'Work email'], ['department', 'Department'], ['role', 'Role']].map(([key, label]) => (
-              <label key={key}>{label}<input name={key} type={key === 'email' ? 'email' : 'text'} required /></label>
-            ))}
-            <button className="button primary" type="submit">Add demo user</button>
-          </form>
-        )}
-        {dialogType === 'user' && (
-          <form className="admin-dialog-form" onSubmit={updateStatus}>
-            <p>{dialogState.user.email}</p>
-            <label>Account status<select name="status" defaultValue={dialogState.user.status}>{statuses.map((value) => <option key={value}>{value}</option>)}</select></label>
-            <button className="button primary" type="submit">Save status</button>
-          </form>
-        )}
+      <dialog ref={dialog} className={dialogType === 'Reset password' ? 'user-reset-dialog' : isAccountStatusDialog ? 'admin-action-dialog compact' : undefined} aria-labelledby="admin-dialog-title" onClose={() => setDialogState(null)}>
+        {dialogType === 'Reset password' && profile ? <AdminPasswordReset user={profile} onClose={() => dialog.current.close()} /> : dialogType === 'Suspend user' && profile ? (
+          <AdminActionForm id="admin-dialog-title" title="Suspend user" description="Review the account and explain why access is being restricted."
+            label="Suspend user" icon="lock" danger onClose={() => dialog.current.close()} onSubmit={(event) => {
+              event.preventDefault()
+              const input = event.currentTarget.elements.reason
+              const reason = input.value.trim()
+              if (!reason) {
+                input.setCustomValidity('Enter a suspension reason.')
+                input.reportValidity()
+                return
+              }
+              changeAccountStatus('Suspended', reason)
+            }}>
+            <div className="admin-action-banner"><Icon name="user" /><div><strong>{profile.name}</strong><p>{profile.email}</p></div></div>
+            <div className="user-security-event" data-status="Locked"><Icon name="warning" /><div><strong>Sign-in will be restricted</strong><p>In the live workspace, this user would lose sign-in access until an administrator reactivates the account.</p></div></div>
+            <label className="setting-field">Reason for suspension *<textarea name="reason" rows={3} placeholder="Explain why this account is being suspended" onChange={(event) => event.currentTarget.setCustomValidity('')} required /></label>
+          </AdminActionForm>
+        ) : dialogType === 'Reactivate user' && profile ? (
+          <AdminActionForm id="admin-dialog-title" title="Reactivate user" description="Confirm that this user should regain access."
+            label="Reactivate user" icon="check" onClose={() => dialog.current.close()} onSubmit={(event) => {
+              event.preventDefault()
+              changeAccountStatus('Active')
+            }}>
+            <div className="admin-action-banner"><Icon name="user" /><div><strong>{profile.name}</strong><p>{profile.email}</p></div></div>
+            {profile.restrictionReason && <div className="admin-action-fields"><h3>Suspension reason</h3><p>{profile.restrictionReason}</p></div>}
+            <div className="user-security-event" data-status="Active"><Icon name="shield" /><div><strong>Restore sign-in access</strong><p>In the live workspace, the user can sign in again with their assigned role. Confirming here marks the demo account as Active.</p></div></div>
+          </AdminActionForm>
+        ) : <>
+        <h2 id="admin-dialog-title">{dialogType}</h2>
         {dialogType === 'Columns' && (
           <div className="admin-dialog-form">
             {columns.filter(([key]) => key !== 'name').map(([key, label]) => (
@@ -200,9 +221,11 @@ export default function AdminPage() {
         )}
         {dialogType === 'Filters' && <p>Use the department, role and status selectors to refine the directory. <button className="text-button" type="button" onClick={() => { setQuery(''); setDepartment(''); setRole(''); setStatus(''); setPage(1); dialog.current.close() }}>Clear filters</button></p>}
         {dialogType === 'Notifications' && <p>You have no demo notifications.</p>}
-        {dialogType && !['Add user', 'user', 'Columns', 'Filters', 'Notifications'].includes(dialogType) && <p>This feature is pending integration.</p>}
+        {dialogType && !['Reset password', 'Suspend user', 'Reactivate user', 'Columns', 'Filters', 'Notifications'].includes(dialogType) && <p>This feature is pending integration.</p>}
         <form method="dialog"><button className="button secondary">Close</button></form>
+        </>}
       </dialog>
+      {editorOpen && <UserEditor user={profile} users={users} departments={departments} roles={roles} statuses={statuses} onSave={saveUser} onClose={() => setEditorOpen(false)} />}
     </main>
   )
 }
