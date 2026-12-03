@@ -152,9 +152,9 @@ export function WorkflowsPage() {
             <Select label="Status" empty="All statuses" values={workflowStatuses} value={status} onChange={setStatus} />
           </div>
           <Table label="Workflow directory" headers={['Workflow', 'Module', 'Trigger', 'Steps', 'Approvers', 'Status']} rows={filtered.map((item) => [item.id, [
-            <button className="text-button" type="button" aria-pressed={selected?.id === item.id} onClick={() => setSelectedId(item.id)}>{item.name}</button>,
+            <button className="workflow-name" type="button" aria-pressed={selected?.id === item.id} onClick={() => setSelectedId(item.id)}>{item.name}</button>,
             item.module, item.trigger, item.approvers.length, item.approvers.join(' → '), <Status value={item.status} />,
-          ], selected?.id === item.id])} />
+          ]])} />
         </Panel>
         <Panel title={selected?.name ?? 'Workflow details'} caption={selected ? selected.id + ' · ' + selected.status : 'Select a workflow to review its steps.'}>
           {selected && (

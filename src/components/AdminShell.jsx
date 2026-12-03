@@ -1,6 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import Icon from './Icon.jsx'
-import { Brand, adminUrl, adminRolesUrl, adminModulesUrl, adminLogsUrl, adminAuditUrl, adminSecurityUrl, adminConfigurationUrl, adminWorkflowsUrl, adminHealthUrl, signInUrl } from './PageHeader.jsx'
+import { Brand, adminUrl, adminRolesUrl, adminModulesUrl, adminLogsUrl, adminAuditUrl, adminSecurityUrl, adminConfigurationUrl, adminWorkflowsUrl, adminHealthUrl, adminProfileUrl, signInUrl } from './PageHeader.jsx'
 import '../styles/admin.css'
 
 const workspace = [
@@ -14,8 +14,62 @@ export function AdminButton({ icon, children, primary, ...props }) {
   return <button type="button" className={`button ${primary ? 'primary' : 'secondary'}`} {...props}>{icon && <Icon name={icon} />}{children}</button>
 }
 
-export function AdminSidebar({ active, onUnavailable }) {
+function AdminWorkspaceSearch() {
+  const [query, setQuery] = useState('')
+  const term = query.trim().toLowerCase()
+  const pages = [...workspace, ['Profile & settings', 'settings', adminProfileUrl]]
+  const matches = pages.filter(([label]) => label.toLowerCase().includes(term))
+
+  return (
+    <div className="admin-workspace-search" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setQuery('')
+    }} onKeyDown={(event) => {
+      if (event.key === 'Escape') {
+        event.currentTarget.querySelector('input').focus()
+        setQuery('')
+      }
+    }}>
+      <label className="admin-search">
+        <Icon name="search" />
+        <input type="search" aria-label="Search workspace" placeholder="Search workspace…" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </label>
+      {term && <div className="card admin-workspace-results">
+        {matches.length ? matches.map(([label, , href]) => <a key={href} href={href}>{label}</a>) : <p role="status">No workspace results.</p>}
+      </div>}
+    </div>
+  )
+}
+
+export function AdminTop({ children, onNotifications }) {
+  return (
+    <header className="admin-top admin-top-actions">
+      {children || <AdminWorkspaceSearch />}
+      <AdminButton icon="bell" aria-label="Notifications" onClick={onNotifications} />
+      <span className="admin-language">EN</span>
+    </header>
+  )
+}
+
+export function WorkspaceLogout() {
   const logoutDialog = useRef(null)
+  return (
+    <>
+      <button className="button admin-logout" type="button" aria-haspopup="dialog" onClick={() => logoutDialog.current.showModal()}>
+          <Icon name="logout" />Logout
+        </button>
+      <dialog className="admin-logout-dialog" ref={logoutDialog} aria-labelledby="logout-title">
+        <span className="admin-logout-icon"><Icon name="logout" /></span>
+        <h2 id="logout-title">Are you sure you want to log out?</h2>
+        <form className="actions" method="dialog">
+          <button className="button secondary" autoFocus>Cancel</button>
+          <a className="button admin-logout-confirm" href={signInUrl}>Log out</a>
+        </form>
+      </dialog>
+    </>
+  )
+}
+
+export function AdminSidebar({ active, onUnavailable }) {
 
   return (
     <aside className="admin-sidebar">
@@ -30,19 +84,11 @@ export function AdminSidebar({ active, onUnavailable }) {
         ))}
       </nav>
       <div className="admin-sidebar-end">
-        <button className="button admin-logout" type="button" aria-haspopup="dialog" onClick={() => logoutDialog.current.showModal()}>
-          <Icon name="logout" />Logout
-        </button>
+        <a className="workspace-profile-link" href={adminProfileUrl} aria-current={active === 'Profile & settings' ? 'page' : undefined}>Profile &amp; settings</a>
+        <WorkspaceLogout />
         <div className="admin-support"><strong>Need assistance?</strong><p>Contact the ERP support desk for help.</p></div>
       </div>
-      <dialog className="admin-logout-dialog" ref={logoutDialog} aria-labelledby="logout-title">
-        <span className="admin-logout-icon"><Icon name="logout" /></span>
-        <h2 id="logout-title">Are you sure you want to log out?</h2>
-        <form className="actions" method="dialog">
-          <button className="button secondary" autoFocus>Cancel</button>
-          <a className="button admin-logout-confirm" href={signInUrl}>Log out</a>
-        </form>
-      </dialog>
+
     </aside>
   )
 }

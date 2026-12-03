@@ -1,11 +1,14 @@
 import {
-  Activity, ArrowLeft, DocumentUpload, Element3, ExportCurve, Filter, Logout, More, Notification, SearchNormal, Setting2, Scroll, ArrowRight, Box, Chart, DocumentText, Eye, EyeSlash, Grid2, Key, Lock,
+  Activity, ArchiveAdd, ArchiveTick, CalendarTick, ArrowLeft, DocumentUpload, Element3, ExportCurve, Filter, Logout, More, Notification, SearchNormal, Setting2, Scroll, ArrowRight, Box, Chart, DocumentText, Eye, EyeSlash, Grid2, Key, Lock,
   Profile2User, ReceiptText, ShieldTick, ShoppingCart, Sms, StatusUp,
-  SmsTracking, TickCircle, Truck, User, UserAdd, Wallet, Warning2,
+  Edit2, SmsTracking, TickCircle, Trash, Truck, User, UserAdd, Wallet, Warning2,
 } from 'iconsax-reactjs'
 
 const icons = {
   activity: Activity,
+  save: ArchiveAdd,
+  saved: ArchiveTick,
+  calendar: CalendarTick,
   upload: DocumentUpload,
   columns: Element3,
   download: ExportCurve,
@@ -22,6 +25,7 @@ const icons = {
   chart: Chart,
   check: TickCircle,
   customers: Profile2User,
+  edit: Edit2,
   expenses: ReceiptText,
   eye: Eye,
   eyeSlash: EyeSlash,
@@ -35,6 +39,7 @@ const icons = {
   sales: ShoppingCart,
   shield: ShieldTick,
   truck: Truck,
+  trash: Trash,
   user: User,
   userAdd: UserAdd,
   wallet: Wallet,

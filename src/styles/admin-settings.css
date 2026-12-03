@@ -75,3 +75,39 @@
 .incident-history-filters { margin: 0; }
 .incident-history-option { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-tiny); }
 .incident-history-option small { display: block; margin-top: 0.2em; }
+
+.workflow-name {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.workspace-profile-link {
+  padding: var(--space-tiny); border-radius: 0.5rem; color: white; font-size: var(--font-default);
+}
+.workspace-profile-link:hover, .workspace-profile-link[aria-current="page"] { background: #1b4c5d; text-decoration: none; }
+.account-settings { display: grid; gap: var(--space-default); font-size: var(--font-default); }
+.account-tabs { gap: var(--space-medium); border-bottom: 1px solid var(--line); }
+.account-tabs button { padding-block: var(--space-small); border-bottom: 2px solid transparent; }
+.account-tabs [aria-pressed="true"] { color: #08716a; border-bottom-color: #08716a; font-weight: 700; }
+.account-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: var(--space-default); }
+.account-grid > div { display: grid; align-content: start; gap: var(--space-default); }
+.account-settings-card { display: grid; justify-items: stretch; gap: var(--space-small); padding: var(--space-default); min-width: 0; }
+.account-settings-card h2 { font-size: var(--font-medium); }
+.account-settings-card > .admin-status { justify-self: start; font-size: var(--font-tiny); }
+.account-settings-card .setting-field :is(input, select) { background-color: #f5f8f9; }
+.account-photo { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-small); }
+.account-photo small { display: block; }
+.account-photo button { margin-inline-start: auto; }
+.account-photo img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.account-locked { position: relative; }
+.account-locked input { padding-inline-end: var(--space-large); color: var(--muted); }
+.account-locked svg { position: absolute; inset-inline-end: var(--space-tiny); top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.account-preference { display: flex; align-items: center; gap: var(--space-tiny); }
+.account-preference input { margin: 0; accent-color: var(--teal); }
+.account-settings-actions { justify-content: flex-end; }
+.account-settings-actions [role="status"] { margin-inline-end: auto; color: #086860; }
+@media (max-width: 65rem) { .account-grid { grid-template-columns: minmax(0, 1fr); } }

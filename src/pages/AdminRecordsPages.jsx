@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AdminButton, AdminSidebar } from '../components/AdminShell.jsx'
+import { AdminButton, AdminSidebar, AdminTop } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
 import { downloadCsv } from '../utils/downloadCsv.js'
 import { accessRequests, auditEvents, loginEvents, moduleAccess, moduleNames } from './adminRecords.js'
@@ -20,13 +20,13 @@ export function Search({ label, value, onChange }) {
   return <label className="admin-search"><Icon name="search" /><input type="search" aria-label={label} placeholder={label + '…'} value={value} onChange={(event) => onChange(event.target.value)} /></label>
 }
 
-export function Select({ label, empty, values, value, onChange, visible = false }) {
+export function Select({ label, empty, values, value, onChange, visible = false, formatOption = (value) => value }) {
   return (
     <label className="records-select">
       {visible && <span>{label}</span>}
       <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{empty}</option>
-        {values.map((item) => <option key={item}>{item}</option>)}
+        {values.map((item) => <option key={item} value={item}>{formatOption(item)}</option>)}
       </select>
     </label>
   )
@@ -82,10 +82,9 @@ export function RecordsPage({ title, active, description, query, setQuery, searc
     <main className="admin-layout">
       <AdminSidebar active={active} onUnavailable={open} />
       <div className="admin-content">
-        <header className="admin-top">
-          <Search label={searchLabel} value={query} onChange={setQuery} />
-          <div className="admin-top-actions"><small>● Demo workspace</small><AdminButton icon="bell" aria-label="Notifications" onClick={() => open('Notifications')} /><span className="admin-language">EN</span></div>
-        </header>
+        <AdminTop onNotifications={() => open('Notifications')}>
+          {searchLabel ? <Search label={searchLabel} value={query} onChange={setQuery} /> : null}
+        </AdminTop>
         <div className="admin-heading"><div><h1>{title}</h1><p>{description}</p></div><div className="actions">{actions}</div></div>
         {children}
       </div>

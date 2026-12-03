@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { downloadCsv } from '../utils/downloadCsv.js'
 import { AdminPasswordReset, AdminUserProfile, UserEditor } from '../components/AdminUserDetails.jsx'
 import Icon from '../components/Icon.jsx'
-import { AdminButton, AdminSidebar } from '../components/AdminShell.jsx'
+import { AdminButton, AdminSidebar, AdminTop } from '../components/AdminShell.jsx'
 
 const exampleUsers = [
   ['Aline Mukamana', 'Finance & Accounting', 'Finance Manager', 'Finance · Reports · Documents', 'Today · 10:42', 'Active'],
@@ -107,12 +107,11 @@ export default function AdminPage() {
       <AdminSidebar active="Users" onUnavailable={openDialog} />
 
       <div className="admin-content">
-        <header className="admin-top">
+        <AdminTop onNotifications={() => openDialog('Notifications')}>
           <label className="admin-search">
             <Icon name="search" /><input aria-label="Search users or roles" placeholder="Search users or roles…" value={query} onChange={(event) => changeFilter(setQuery, event.target.value)} />
           </label>
-          <div className="admin-top-actions"><small>● Demo workspace</small><AdminButton icon="bell" aria-label="Notifications" onClick={() => openDialog('Notifications')} /><span className="admin-language">EN</span></div>
-        </header>
+        </AdminTop>
 
         {profile ? <AdminUserProfile user={profile} onBack={() => setProfileId(null)} onEdit={() => setEditorOpen(true)} onAction={openDialog} /> : <>
         <div className="admin-heading">

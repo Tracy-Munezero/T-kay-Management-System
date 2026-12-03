@@ -7,7 +7,12 @@ export const navigation = [
   ['Partnership', '#partnership'],
 ]
 
+export const executiveUrl = import.meta.env.BASE_URL + 'executive'
+export const storeUrl = import.meta.env.BASE_URL + 'store'
+export const procurementUrl = import.meta.env.BASE_URL + 'procurement'
+export const salesUrl = import.meta.env.BASE_URL + 'sales'
 export const adminUrl = import.meta.env.BASE_URL + 'admin'
+export const adminProfileUrl = adminUrl + '/profile'
 export const adminRolesUrl = adminUrl + '/roles'
 export const adminModulesUrl = adminUrl + '/module-access'
 export const adminLogsUrl = adminUrl + '/access-logs'

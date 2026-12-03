@@ -1,12 +1,13 @@
 import { AdminButton } from './AdminShell.jsx'
 import Icon from './Icon.jsx'
 
-export default function AdminActionForm({ id, title, description, label, icon, onClose, onSubmit, children, danger, actionsAtTop = false, note }) {
+export default function AdminActionForm({ id, title, description, label, icon, onClose, onSubmit, onDraft, children, danger, actionsAtTop = false, note }) {
   const actions = (
     <div className="user-editor-footer">
       {note && <small>{note}</small>}
       <div className="actions">
         <AdminButton onClick={onClose}>Cancel</AdminButton>
+        {onDraft && <AdminButton onClick={(event) => onDraft(event.currentTarget.form)}>Save draft</AdminButton>}
         <button type="submit" className={'button ' + (danger ? 'user-danger' : 'primary')}>{icon && <Icon name={icon} />}{label}</button>
       </div>
     </div>

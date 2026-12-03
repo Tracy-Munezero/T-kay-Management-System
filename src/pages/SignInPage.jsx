@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import SignInVerification from '../components/SignInVerification.jsx'
 import StaffSidebar from '../components/StaffSidebar.jsx'
-import { adminUrl, forgotPasswordUrl, signUpUrl } from '../components/PageHeader.jsx'
+import { adminUrl, forgotPasswordUrl, executiveUrl, procurementUrl, salesUrl, signUpUrl, storeUrl } from '../components/PageHeader.jsx'
 import '../styles/sign-in.css'
 
 const roles = [
@@ -19,6 +19,7 @@ export default function SignInPage() {
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [role, setRole] = useState('')
   const [verificationEmail, setVerificationEmail] = useState('')
+  const workspaceUrl = { Admin: adminUrl, 'Sales Manager': salesUrl, 'Procurement Team': procurementUrl, 'Store Manager': storeUrl, 'Management / Executive': executiveUrl }[role]
   const help = useRef(null)
   const emailInput = useRef(null)
   const returning = useRef(false)
@@ -55,7 +56,7 @@ export default function SignInPage() {
             : <span>New to T-Kay? <a className="text-button" href={signUpUrl}>Request an account</a></span>}
         </header>
         {verificationEmail ? (
-          <SignInVerification email={verificationEmail} onReturn={returnToSignIn} onVerified={role === 'Admin' ? () => window.location.assign(adminUrl) : undefined} />
+          <SignInVerification email={verificationEmail} onReturn={returnToSignIn} onVerified={workspaceUrl ? () => window.location.assign(workspaceUrl) : undefined} />
         ) : (
           <section className="card signin-card" aria-labelledby="signin-title">
             <h1 id="signin-title">Sign in to your account</h1>

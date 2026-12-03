@@ -1,6 +1,6 @@
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { AdminButton, AdminSidebar } from '../components/AdminShell.jsx'
+import { AdminButton, AdminSidebar, AdminTop } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
 import '../styles/admin-roles.css'
 
@@ -153,10 +153,9 @@ export default function AdminRolesPage() {
     <main className="admin-layout">
       <AdminSidebar active="Roles & Permissions" onUnavailable={openDialog} />
       <div className="admin-content">
-        <header className="admin-top">
+        <AdminTop onNotifications={() => openDialog('Notifications')}>
           <label className="admin-search"><Icon name="search" /><input aria-label="Search roles" placeholder="Search roles…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-          <div className="admin-top-actions"><small>● Demo workspace</small><AdminButton icon="bell" aria-label="Notifications" onClick={() => openDialog('Notifications')} /><span className="admin-language">EN</span></div>
-        </header>
+        </AdminTop>
         <div className="admin-heading">
           <div><h1>Roles &amp; permissions</h1><p>Define controlled access patterns and approval authority across the platform.</p></div>
           <AdminButton primary icon="userAdd" onClick={() => openDialog('Create role')}>Create role</AdminButton>
