@@ -184,3 +184,26 @@
     flex-wrap: nowrap;
   }
 }
+
+@media screen and (max-width: 48rem) {
+  [data-finance-overview] .finance-heading > .actions {
+    margin-inline-start: 0;
+    justify-content: flex-start;
+  }
+
+  .finance-panel > header {
+    flex-wrap: wrap;
+  }
+}
+
+@media screen and (max-width: 30rem) {
+  .finance-metrics,
+  .finance-metrics[data-overview] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-finance-overview] .finance-metric,
+  .finance-metric {
+    min-height: 0;
+  }
+}

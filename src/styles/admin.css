@@ -452,3 +452,46 @@
     align-self: start;
   }
 }
+
+@media screen and (max-width: 48rem) {
+  .admin-sidebar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 0;
+  }
+
+  .admin-nav :is(a, button) {
+    flex: 0 0 auto;
+    min-height: 2.75rem;
+  }
+
+  .admin-top > *,
+  .admin-filters > *,
+  .admin-table {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-top-actions {
+    justify-content: flex-start;
+  }
+
+  .admin-top .admin-workspace-search {
+    flex: 1 1 13rem;
+  }
+
+  .admin-filters select {
+    max-width: 100%;
+  }
+}
+
+@media screen and (max-width: 30rem) {
+  .admin-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-filters .admin-search {
+    flex-basis: 100%;
+  }
+}

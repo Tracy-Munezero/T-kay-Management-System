@@ -103,3 +103,9 @@
   .signin-role-icon { width: 1.55rem; }
   .signin-role-icon svg { width: 0.95rem; height: 0.95rem; }
 }
+
+@media screen and (max-width: 23rem) {
+  .signin-role-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

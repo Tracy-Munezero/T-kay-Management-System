@@ -165,3 +165,29 @@
   gap: 0.25rem;
 }
 .executive-report-actions svg { width: 1rem; height: 1rem; }
+
+@media screen and (max-width: 48rem) {
+  .executive-tools {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .executive-tools :is(select, .admin-search) {
+    max-width: 100%;
+  }
+}
+
+@media screen and (max-width: 30rem) {
+  .executive-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .executive-metric {
+    min-height: 0;
+  }
+
+  .executive-fields > * {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+}

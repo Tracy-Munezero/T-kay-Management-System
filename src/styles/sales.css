@@ -246,3 +246,32 @@
 .store-warehouse-grid .sales-panel > :is(.sales-followups, .store-occupancy) {
   margin-top: var(--space-default);
 }
+
+@media screen and (max-width: 48rem) {
+  .sales-header .store-workspace-search {
+    width: 100%;
+  }
+
+  .sales-header > .actions {
+    justify-content: flex-start;
+  }
+
+  .sales-content {
+    gap: var(--space-default);
+  }
+}
+
+@media screen and (max-width: 30rem) {
+  .sales-quote-line,
+  .sales-quote-totals .records-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sales-content .admin-metric {
+    min-height: 0;
+  }
+
+  .sales-tabs {
+    gap: var(--space-small);
+  }
+}

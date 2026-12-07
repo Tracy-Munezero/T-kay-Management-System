@@ -216,3 +216,19 @@ dialog p { margin-block: var(--space-small) var(--space-default); }
   .footer-meta { gap: var(--space-tiny); flex-direction: column; }
 }
 
+
+@media screen and (max-width: 30rem) {
+  .four-column,
+  .partners {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .brand-mark {
+    flex-shrink: 0;
+  }
+}
