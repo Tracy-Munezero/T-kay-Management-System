@@ -1,7 +1,7 @@
 import { titleCase } from '../utils/titleCase.js'
 import { useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
-import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
 import { Brand, executiveUrl } from '../components/PageHeader.jsx'
 import Icon from '../components/Icon.jsx'
 import { downloadCsv } from '../utils/downloadCsv.js'
@@ -251,42 +251,56 @@ function ReportCenter({ schedules, saved, setSaved }) {
   const [query, setQuery] = useState('')
   const [area, setArea] = useState('All business areas')
   const [type, setType] = useState('All report types')
+  const [catalogPage, setCatalogPage] = useState(1)
   const [onlySaved, setOnlySaved] = useState(false)
   const filtered = reports.filter(([name, group, owner, kind]) => (area === 'All business areas' || area === group) &&
     (type === 'All report types' || type === kind) && [name, owner, group].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
-  const exportReport = (report) => downloadCsv(report[0] + '.csv', ['Metric', 'Value', 'Change', 'Context'], dashboards[report[4]].metrics.map((row) => row.slice(0, 4)))
+  const pageSize = 4
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const page = Math.min(catalogPage, pageCount)
+  const reportStart = (page - 1) * pageSize
+  const visibleReports = filtered.slice(reportStart, reportStart + pageSize)
+  const exportReport = (report) => downloadCsv(report[0] + ' - Dashboard Summary.csv', ['Metric', 'Value', 'Change', 'Context'], dashboards[report[4]].metrics.map((row) => row.slice(0, 4)))
   const exportCatalog = () => downloadCsv('report-catalog.csv', reportHeader, filtered.map((row) => row.slice(0, 4)))
   const reportRows = (onlySaved ? filtered.filter(([name]) => saved.includes(name)) : filtered.filter((row) => !row[5]))
   return <>
     <Heading title="Reports Center" context="Reports / Catalog" description="Find, export, and configure reports across business functions.">
       <a className="button primary" href={link('schedule')}><Icon name="calendar" />New Schedule</a><Export onClick={exportCatalog} />
     </Heading>
-    <div className="executive-score-tools"><Search label="Search by report name, owner, or business area" value={query} onChange={setQuery} />
+    <div className="executive-score-tools"><Search label="Search by report name, owner, or business area" value={query} onChange={(value) => { setQuery(value); setCatalogPage(1) }} />
       <div className="actions executive-tools">
-        <Filter label="Business Area" options={['All business areas', ...new Set(reports.map((row) => row[1]))]} value={area} onChange={setArea} />
-        <Filter label="Report Type" options={['All report types', ...new Set(reports.map((row) => row[3]))]} value={type} onChange={setType} />
+        <Filter label="Business Area" options={['All business areas', ...new Set(reports.map((row) => row[1]))]} value={area} onChange={(value) => { setArea(value); setCatalogPage(1) }} />
+        <Filter label="Report Type" options={['All report types', ...new Set(reports.map((row) => row[3]))]} value={type} onChange={(value) => { setType(value); setCatalogPage(1) }} />
       </div>
     </div>
-    <div className="executive-score-tools"><h2>Report Catalog</h2><span>{filtered.length} reports</span></div>
+    <div className="executive-score-tools"><h2>Report Catalog</h2><span>{filtered.length ? `Showing ${reportStart + 1}–${reportStart + visibleReports.length} of ${filtered.length} reports` : '0 reports'}</span></div>
+    {!filtered.length && <p role="status">No reports match these filters.</p>}
     <div className="executive-panels executive-catalog">
-      {filtered.slice(0, 4).map((report) => {
+      {visibleReports.map((report) => {
         const [name, group, , kind, view, description] = report
         const icon = sections.find(([key]) => key === view)[2]
         return <article className="card executive-report" key={name}>
           <div className="executive-score-tools"><span className="executive-report-icon"><Icon name={icon} /></span><Pill>{group}</Pill></div>
           <h3>{titleCase(name)}</h3><p>{description || kind}</p>
-          <div className="actions executive-report-actions"><a href={link(view)}><Icon name="eye" />View</a><button className="text-button" onClick={() => exportReport(report)}><Icon name="download" />Export</button>
+          <div className="actions executive-report-actions"><a href={link(view)}><Icon name="eye" />Open Dashboard</a><button className="text-button" onClick={() => exportReport(report)}><Icon name="download" />Export Summary</button>
             <button className="text-button" aria-pressed={saved.includes(name)} onClick={() => setSaved((current) => current.includes(name) ? current.filter((item) => item !== name) : [...current, name])}><Icon name={saved.includes(name) ? 'saved' : 'save'} />{saved.includes(name) ? 'Saved' : 'Save'}</button>
           </div>
         </article>
       })}
     </div>
+    {pageCount > 1 && <div className="admin-pagination">
+      <span>Page {page} of {pageCount}</span>
+      <div className="actions">
+        <AdminButton disabled={page === 1} onClick={() => setCatalogPage(page - 1)}>Previous</AdminButton>
+        <AdminButton disabled={page === pageCount} onClick={() => setCatalogPage(page + 1)}>Next</AdminButton>
+      </div>
+    </div>}
     <div className="executive-panels executive-wide-left">
-      <Panel title="Recent & Saved Reports" note="Open, export, or schedule a report">
+      <Panel title="Recent & Saved Reports" note="Open the dashboard, export its summary, or schedule a report">
         <div className="executive-tabs actions"><button type="button" aria-pressed={!onlySaved} onClick={() => setOnlySaved(false)}>Recent</button>
           <button type="button" aria-pressed={onlySaved} onClick={() => setOnlySaved(true)}>Saved · {saved.length}</button></div>
         <DataTable label="Recent and saved reports" headers={['Report', 'Business area', 'Owner', 'Actions']} rows={reportRows.map((report) => [
-          <a data-row-details href={link(report[4])}>{titleCase(report[0])}</a>, report[1], report[2], <div className="actions executive-report-actions"><button className="text-button" onClick={() => exportReport(report)}><Icon name="download" />Export</button><a href={link('schedule', report[0])}><Icon name="calendar" />Schedule</a></div>,
+          <a data-row-details className="sales-record-link" aria-label={'Open dashboard for ' + report[0]} href={link(report[4])}>{titleCase(report[0])}</a>, report[1], report[2], <div className="actions executive-report-actions"><button className="text-button" onClick={() => exportReport(report)}><Icon name="download" />Export Summary</button><a href={link('schedule', report[0])}><Icon name="calendar" />Schedule</a></div>,
         ])} />
       </Panel>
       <Panel title="Scheduled Reports" note={schedules.filter(({ status }) => status === 'Active').length + ' active in the sample'} action={<a href={link('schedule')}>New Schedule</a>}>
@@ -449,7 +463,7 @@ export default function ExecutiveWorkspace() {
       </div>
     </aside>
     <div className="sales-main">
-      <header className="sales-header admin-top executive-header"><div className="actions"><strong>T-Kay Investment Ltd</strong><Pill tone="green">Sample Data · RWF</Pill> <WorkspaceSearch entries={[...sections.map(([id, label]) => ({ label: titleCase(label), url: link(id) })), { label: 'Profile & Settings', url: link('settings') }]} /></div>
+      <header className="sales-header admin-top executive-header"><div className="actions"><strong>T-Kay Investment Ltd</strong><Pill tone="green">Sample Data · RWF</Pill></div>
         <div className="actions"><span className="executive-snapshot"><small>Reporting snapshot</small><strong>September 2026</strong></span>
           <AdminButton icon="bell" aria-label="Notifications" aria-haspopup="dialog" onClick={() => openAlerts('Executive alerts', insights)} />
           <a className="executive-profile" href={link('settings')}><span className="executive-avatar">{profile.firstName[0]}{profile.lastName[0]}</span><span>{owner}<small>VP, Operations</small></span></a>

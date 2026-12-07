@@ -2,7 +2,7 @@ import { titleCase } from '../utils/titleCase.js'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
-import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
 import { Brand, storeUrl } from '../components/PageHeader.jsx'
 import WorkspaceActions from '../components/WorkspaceActions.jsx'
@@ -592,16 +592,6 @@ export default function StoreWorkspace() {
   const filterNames = { warehouse: 'Warehouse', location: 'Location', status: 'Status', category: 'Category', date: 'Date', actor: 'Assigned user' }
   const filterPlaceholders = { warehouse: 'All warehouses', location: 'All locations', status: 'All statuses', category: 'All categories', date: 'All dates', actor: 'Assigned user' }
   const fulfillmentItem = receiptDetail || dispatchDetail
-  const searchEntries = [
-    ...sections.map(([key, label]) => ({ label, context: 'Workspace tab', url: link(key) })),
-    { label: 'Profile & Settings', context: profile.firstName + ' ' + profile.lastName, url: link('settings') },
-    ...products.map((item) => ({ label: item.sku + ' · ' + item.product, context: [item.warehouse, item.barcode].filter(Boolean).join(' · '), url: link('inventory', item.id) })),
-    ...movements.map((item) => ({ label: item.id, context: item.type + ' · ' + item.sku + ' · ' + item.reference, url: link('movements', item.id) })),
-    ...storeLocations.map((item) => ({ label: item.name + ' · ' + item.id, context: item.manager + ' · ' + item.location, url: link('warehouses', item.id) })),
-    ...receipts.map((item) => ({ label: item.id, context: item.supplier, url: link('fulfillment', item.id) })),
-    ...dispatches.map((item) => ({ label: item.id, context: item.customer, url: link('fulfillment', item.id) })),
-    ...counts.map((item) => ({ label: item.id, context: [productFor(item.productId).sku, item.adjustment, item.actor].filter(Boolean).join(' · '), url: link('counts', item.id) })),
-  ]
   const notifications = [
     ...products.filter((item) => stockStatus(item) !== 'In stock').map((item) => ({
       label: item.sku + ' · ' + stockStatus(item), context: item.warehouse + ' · ' + item.available + ' available', url: link('inventory', item.id),
@@ -616,7 +606,7 @@ export default function StoreWorkspace() {
 
   return <main className="admin-layout sales-layout">
     <aside className="admin-sidebar sales-sidebar">
-      <Brand href={import.meta.env.BASE_URL} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
+      <Brand href={link('overview')} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
       <div className="admin-workspace-label"><small>Current workspace</small><strong>Store Manager</strong></div>
       <nav className="admin-nav" aria-label="Store Manager workspace"><small>Workspace</small>
         {sections.map(([key, label, icon]) => <a key={key} href={link(key)} aria-current={view === key ? 'page' : undefined}><Icon name={icon} />{titleCase(label)}</a>)}
@@ -627,7 +617,7 @@ export default function StoreWorkspace() {
     </aside>
     <div className="sales-main">
       <header className="sales-header admin-top"><div><small>Store Manager / {titleCase(title)}</small><h1>{titleCase(heading)}</h1></div>
-        <div className="actions"><WorkspaceSearch entries={searchEntries} route={route} />
+        <div className="actions">
           <AdminButton icon="bell" aria-label={'Notifications · ' + notifications.length + ' alerts'} title="Notifications" aria-haspopup="dialog"
             onClick={() => notificationsDialog.current.showModal()} />
           <a className="sales-identity" href={link('settings')}><strong>{profile.firstName} {profile.lastName}</strong><small>Kigali warehouse manager</small></a></div>

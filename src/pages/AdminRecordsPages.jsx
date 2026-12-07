@@ -17,8 +17,8 @@ export function Badge({ value }) {
   return value ? <span className="admin-status" data-status={tones[value]}>{value}</span> : <span aria-label="No access">—</span>
 }
 
-export function Search({ label, value, onChange }) {
-  return <label className="admin-search"><Icon name="search" /><input type="search" aria-label={label} placeholder={label + '…'} value={value} onChange={(event) => onChange(event.target.value)} /></label>
+export function Search({ label, value, onChange, className = '' }) {
+  return <label className={'admin-search ' + className}><Icon name="search" /><input type="search" aria-label={label} placeholder={label + '…'} value={value} onChange={(event) => onChange(event.target.value)} /></label>
 }
 
 export function Select({ label, empty, values, value, onChange, visible = false, formatOption = (value) => value }) {
@@ -74,7 +74,7 @@ export function Notice({ title, children, danger = false }) {
   )
 }
 
-export function RecordsPage({ title, active, description, query, setQuery, searchLabel, actions, children, modal, setModal, modalData }) {
+export function RecordsPage({ title, active, description, actions, children, modal, setModal, modalData }) {
   const dialog = useRef(null)
 
   useEffect(() => { document.title = titleCase(title) + ' | T-Kay Investment Ltd' }, [title])
@@ -83,16 +83,14 @@ export function RecordsPage({ title, active, description, query, setQuery, searc
   }, [modal])
 
   function open(title) {
-    setModal({ title, body: <p>{title === 'Notifications' ? 'You have no demo notifications.' : 'This feature is pending integration.'}</p> })
+    setModal({ title, body: <p>{title === 'Notifications' ? 'You have no notifications.' : 'This feature is pending integration.'}</p> })
   }
 
   return (
     <main className="admin-layout">
       <AdminSidebar active={active} onUnavailable={open} />
       <div className="admin-content">
-        <AdminTop onNotifications={() => open('Notifications')}>
-          {searchLabel ? <Search label={searchLabel} value={query} onChange={setQuery} /> : null}
-        </AdminTop>
+        <AdminTop onNotifications={() => open('Notifications')} />
         <div className="admin-heading"><div><h1>{titleCase(title)}</h1><p>{description}</p></div><div className="actions">{actions}</div></div>
         {children}
       </div>
@@ -199,7 +197,7 @@ export function ModuleAccessPage() {
 
   return (
     <RecordsPage title="Module Access Control" active="Module Access" description="Review role and user access across protected business modules."
-      query={query} setQuery={setQuery} searchLabel="Search users or roles" modal={modal} setModal={setModal} modalData={{ requests, assignments, lastChange }}
+      modal={modal} setModal={setModal} modalData={{ requests, assignments, lastChange }}
       actions={<><AdminButton icon="download" onClick={() => downloadCsv('t-kay-access-matrix.csv', headers, rows)}>Export Matrix</AdminButton>
         <AdminButton icon="logs" primary onClick={() => setModal({ form: (close, review) => (
           <AccessRequestReview {...review} onClose={close} onDecide={decide} />
@@ -243,7 +241,7 @@ export function AccessLogsPage() {
 
   return (
     <RecordsPage title="Access Logs" active="Access Logs" description="Monitor authentication attempts, device context and identity risk signals."
-      query={query} setQuery={setQuery} searchLabel="Search authentication activity" modal={modal} setModal={setModal}
+      modal={modal} setModal={setModal}
       actions={<AdminButton primary icon="download" onClick={() => downloadCsv('t-kay-access-logs.csv', loginHeaders, filtered)}>Export Logs</AdminButton>}>
       <Metrics items={[
         ['Successful sign-ins', '1,842', 'Last 24 hours · +6.2%', 'user', 'Active'],
@@ -305,7 +303,7 @@ export function AuditTrailPage() {
 
   return (
     <RecordsPage title="Audit Trail" active="Audit Trail" description="Review administrative and business changes in chronological order."
-      query={query} setQuery={setQuery} searchLabel="Search audit events" modal={modal} setModal={setModal} modalData={source}
+      modal={modal} setModal={setModal} modalData={source}
       actions={<AdminButton icon="download" primary onClick={() => downloadCsv('t-kay-audit-trail.csv', [...auditHeaders, 'Event ID', 'Source', 'Before', 'After'], filtered.map((row) => [...row.slice(0, 6), 'AUD-EVT-' + row[6], ...row.slice(7)]))}>Export Audit Report</AdminButton>}>
       <div className="card records-filter-panel">
         <div className="admin-filters">

@@ -3,7 +3,7 @@ import SalesActions from '../components/WorkspaceActions.jsx'
 import AccountSettings from '../components/AccountSettings.jsx'
 import { InventoryAvailabilityPage, SalesRegisters } from '../components/SalesRegisters.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { Brand, salesUrl } from '../components/PageHeader.jsx'
 import Icon from '../components/Icon.jsx'
@@ -606,6 +606,7 @@ export default function SalesWorkspace() {
   const detailCustomer = active.startsWith('customers/') ? customers.find(({ id }) => active === 'customers/' + id) : undefined
 
   const [quotations, setQuotations] = useState(quotationsSample)
+  const detailQuote = quotations.find(({ id }) => active === 'quotations/' + id)
   const [orders, setOrders] = useState(ordersSample)
   const detailOrder = active.startsWith('orders/') ? orders.find(({ id }) => active === 'orders/' + id) : undefined
 
@@ -616,8 +617,8 @@ export default function SalesWorkspace() {
   useEffect(() => {
     if (detailInventory) setSelectedInventorySku(detailInventory.sku)
   }, [detailInventory])
-  const detailPage = detailCustomer || detailOrder || detailInvoice || detailInventory
-  const title = detailInventory ? detailInventory.product : detailInvoice ? 'Invoice ' + detailInvoice.id : detailOrder ? 'Sales order ' + detailOrder.id : detailCustomer?.name ?? (view === 'overview' ? 'Sales dashboard' : label)
+  const detailPage = detailQuote || detailCustomer || detailOrder || detailInvoice || detailInventory
+  const title = detailQuote ? 'Quotation ' + detailQuote.id : detailInventory ? detailInventory.product : detailInvoice ? 'Invoice ' + detailInvoice.id : detailOrder ? 'Sales order ' + detailOrder.id : detailCustomer?.name ?? (view === 'overview' ? 'Sales dashboard' : label)
 
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('')
@@ -739,7 +740,6 @@ export default function SalesWorkspace() {
   function confirm(title, description, action, label = title, danger = false) {
     setModal({ title, form: true, description, action, label, danger })
   }
-  function show(title, labels, values) { setModal({ title, body: <EventDetails labels={labels} values={values} /> }) }
   function deleteCustomer(item) {
     const transactions = linked(item.id)
     if (transactions.length) {
@@ -756,7 +756,7 @@ export default function SalesWorkspace() {
       }
     }, 'Delete customer', true)
   }
-  function showQuote(item) {
+  function quotationDetails(item) {
     const labels = [...quoteHeaders.slice(1), 'Owner']
     const values = [...quoteRow(item).slice(1), item.owner]
     if (item.lines) {
@@ -764,7 +764,7 @@ export default function SalesWorkspace() {
       values.push(item.lines.map(({ sku, quantity, price }) => sku + ' × ' + quantity + ' @ ' + money(price) + ' RWF').join(', '),
         item.paymentTerms, money(item.tax) + ' RWF', item.note || '—')
     }
-    show(item.id, labels, values)
+    return <EventDetails labels={labels} values={values} />
   }
 
   function quotationActions(item) {
@@ -827,11 +827,11 @@ export default function SalesWorkspace() {
   return (
     <main className="admin-layout sales-layout">
       <aside className="admin-sidebar sales-sidebar">
-        <Brand href={import.meta.env.BASE_URL} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
+        <Brand href={workspaceLink('overview')} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
         <div className="admin-workspace-label"><small>Current workspace</small><strong>Sales Team</strong></div>
         <nav className="admin-nav" aria-label="Sales workspace">
           <small>Workspace</small>
-          {sections.filter(([id]) => id !== 'settings').map(([id, text, icon]) => <a key={id} href={salesUrl + '#' + id} aria-current={view === id ? 'page' : (creationPage?.destination === id || (detailCustomer && id === 'customers') || (detailOrder && id === 'orders') || (detailInvoice && id === 'invoices') || (detailInventory && id === 'inventory')) ? 'location' : undefined}><Icon name={icon} />{titleCase(text)}</a>)}
+          {sections.filter(([id]) => id !== 'settings').map(([id, text, icon]) => <a key={id} href={salesUrl + '#' + id} aria-current={view === id ? 'page' : (creationPage?.destination === id || (detailQuote && id === 'quotations') || (detailCustomer && id === 'customers') || (detailOrder && id === 'orders') || (detailInvoice && id === 'invoices') || (detailInventory && id === 'inventory')) ? 'location' : undefined}><Icon name={icon} />{titleCase(text)}</a>)}
         </nav>
         <div className="admin-sidebar-end">
           <a className="workspace-profile-link" href={salesUrl + '#settings'} aria-current={view === 'settings' ? 'page' : undefined}>Profile &amp; Settings</a>
@@ -842,17 +842,16 @@ export default function SalesWorkspace() {
 
       <div className="sales-main">
         <header className="sales-header admin-top">
-          <div><small>Sales Team / {detailInventory ? 'Inventory Availability' : detailInvoice ? 'Invoices' : detailOrder ? 'Sales Orders' : detailCustomer ? 'Customers' : view === 'overview' ? 'Dashboard' : titleCase(label)}</small><h1>{titleCase(title)}</h1></div>
+          <div><small>Sales Team / {detailQuote ? 'Quotations' : detailInventory ? 'Inventory Availability' : detailInvoice ? 'Invoices' : detailOrder ? 'Sales Orders' : detailCustomer ? 'Customers' : view === 'overview' ? 'Dashboard' : titleCase(label)}</small><h1>{titleCase(title)}</h1></div>
           <div className="actions">
-            <WorkspaceSearch entries={[
-              ...sections.map(([id, label]) => ({ label: id === 'settings' ? 'Profile & Settings' : titleCase(label), url: workspaceLink(id) })),
-              ...customers.map((item) => ({ label: item.name, context: item.id + ' · ' + item.contact, url: workspaceLink('customers/' + item.id) })),
-              ...quotations.map((item) => ({ label: item.id, context: name(item.customerId) + ' · ' + item.status, url: workspaceLink('quotations'), onSelect: (event) => { event.preventDefault(); showQuote(item) } })),
-              ...orders.map((item) => ({ label: item.id, context: name(item.customerId) + ' · ' + item.status, url: workspaceLink('orders/' + item.id) })),
-              ...invoices.map((item) => ({ label: item.id, context: name(item.customerId) + ' · ' + item.status, url: workspaceLink('invoices/' + item.id) })),
-              ...inventorySample.map((item) => ({ label: item.sku + ' · ' + item.product, context: item.warehouse, url: workspaceLink('inventory/' + item.sku) })),
-            ]} />
-            <AdminButton icon="bell" aria-label="Notifications" onClick={() => show('Notifications', ['Follow-ups', 'Stock alerts'], [followups.length, stock.length])} />
+
+            <AdminButton icon="bell" aria-label="Notifications" aria-haspopup="dialog" onClick={() => setModal({
+              title: 'Notifications',
+              body: <ul className="sales-followups">
+                {followups.filter(Boolean).map((item) => <li key={item.id}><a href={workspaceLink('quotations/' + item.id)} onClick={() => dialog.current.close()}>{item.id} · {name(item.customerId)}</a><p>Quotation follow-up · {item.status}</p></li>)}
+                {stock.map(([product, sku, depot, , detail]) => <li key={sku}><a href={workspaceLink('inventory/' + sku)} onClick={() => dialog.current.close()}>{sku} · {product}</a><p>{depot} · {detail}</p></li>)}
+              </ul>,
+            })} />
             <a className="sales-identity" href={salesUrl + '#settings'}><strong>{profile.firstName} {profile.lastName}</strong><small>Sales Manager</small></a>
           </div>
         </header>
@@ -896,6 +895,13 @@ export default function SalesWorkspace() {
               </div>
             </div>
           </>}
+          {detailQuote && <>
+            <div className="actions">
+              <a className="text-button" href={workspaceLink('quotations')}>Back to Quotations</a>
+              {quotationActions(detailQuote)}
+            </div>
+            <Panel title="Quotation Details">{quotationDetails(detailQuote)}</Panel>
+          </>}
           {detailOrder && (() => {
             const invoice = invoices.find(({ orderId }) => orderId === detailOrder.id)
             const update = (fields, message) => {
@@ -929,7 +935,7 @@ export default function SalesWorkspace() {
                 <div><SalesChart /><Panel title="Recent Sales Orders" note="All amounts in RWF">{orderTable(orders.filter((item) => match([item.id, name(item.customerId), item.status], query)).slice(0, 3))}</Panel></div>
                 <div>
                   <Panel title="Quotations to Follow up" note="3 sample quotations">
-                    <ul className="sales-followups">{followups.map((item, index) => match([item.id, name(item.customerId)], query) && <li key={item.id}><button className="text-button" type="button" onClick={() => showQuote(item)}>● {item.id} · {name(item.customerId)}</button><p>{money(item.amount)} RWF · {item.orderId ? 'Converted to ' + item.orderId : item.reminderRecorded ? 'Reminder recorded' : ['Call Diane', 'Send reminder'][index] ?? item.status}</p></li>)}</ul>
+                    <ul className="sales-followups">{followups.map((item, index) => match([item.id, name(item.customerId)], query) && <li key={item.id}><a className="text-button" href={workspaceLink('quotations/' + item.id)}>● {item.id} · {name(item.customerId)}</a><p>{money(item.amount)} RWF · {item.orderId ? 'Converted to ' + item.orderId : item.reminderRecorded ? 'Reminder recorded' : ['Call Diane', 'Send reminder'][index] ?? item.status}</p></li>)}</ul>
                   </Panel>
                   <Panel title="Stock Availability Alerts">
                     <ul className="sales-stock">{stock.filter((item) => match(item, query)).map(([product, sku, depot, units, text]) => <li key={sku} data-status={units === '0' ? 'Suspended' : 'Locked'}><strong>{product} {sku} · {units === '0' ? 'out of stock' : units + ' available'}</strong><p>{depot} · {text}</p></li>)}</ul>
@@ -961,7 +967,7 @@ export default function SalesWorkspace() {
                 <Table label={label} headers={[...(isCustomers ? customerHeaders : quoteHeaders), 'Actions']} rows={shown.map((item) => [item.id, [
                   isCustomers
                     ? <a data-row-details href={salesUrl + '#customers/' + item.id}>{customerRow(item)[0]}</a>
-                    : <button data-row-details className="user-name" type="button" onClick={() => showQuote(item)}>{item.id}</button>,
+                    : <a data-row-details className="sales-record-link" href={workspaceLink('quotations/' + item.id)}>{item.id}</a>,
                   ...(isCustomers ? customerRow(item) : quoteRow(item)).slice(1),
                   isCustomers ? <SalesActions id={item.id} label={item.name}>
                     <button type="button" onClick={() => edit('customer', item)}>Edit</button>

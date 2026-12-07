@@ -243,9 +243,6 @@
 }
 
 @media screen and (max-width: 48rem) {
-  .sales-header .store-workspace-search {
-    width: 100%;
-  }
 
   .sales-header > .actions {
     justify-content: flex-start;

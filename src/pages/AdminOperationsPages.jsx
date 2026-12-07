@@ -137,7 +137,7 @@ export function WorkflowsPage() {
   return (
     <RecordsPage title="Workflow & Approval Administration" active="Workflows & Approvals"
       description="Manage business approvals, thresholds and escalation paths."
-      query={query} setQuery={setQuery} searchLabel="Search workflows" modal={modal} setModal={setModal}
+      modal={modal} setModal={setModal}
       actions={<AdminButton primary icon="userAdd" onClick={() => openEditor('Create workflow')}>Create Workflow</AdminButton>}>
       <Metrics items={[
         ['Active workflows', counts[0], 'In the demo directory', 'analytics', 'teal'],
@@ -282,10 +282,11 @@ export function SystemHealthPage() {
   return (
     <RecordsPage title="System Activity & Health" active="System Activity & Health"
       description="Review availability, service performance and operational incidents."
-      query={query} setQuery={setQuery} searchLabel="Search system health" modal={modal} setModal={setModal}
+      modal={modal} setModal={setModal}
       actions={<><AdminButton icon="activity" onClick={refresh}>Refresh</AdminButton><AdminButton primary icon="download" onClick={downloadReport}>Download Report</AdminButton></>}>
       {refreshed && <p className="settings-notice" role="status">Sample report refreshed at {refreshed} CAT.</p>}
       <Metrics items={healthMetrics} />
+      <div className="admin-filters"><Search label="Search system health" value={query} onChange={setQuery} /></div>
       {noMatches && <p className="settings-notice">No health records match your search.</p>}
       <div className="operations-split">
         {trendMatches && (

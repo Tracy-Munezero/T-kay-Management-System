@@ -1,4 +1,5 @@
 import { titleCase } from '../utils/titleCase.js'
+import { Search } from './AdminRecordsPages.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { AdminButton, AdminSidebar, AdminTop } from '../components/AdminShell.jsx'
@@ -84,7 +85,6 @@ export default function AdminRolesPage() {
   const [notice, setNotice] = useState('')
   const [dialogTitle, setDialogTitle] = useState('')
   const dialog = useRef(null)
-  const search = useRef(null)
   const nextId = useRef(initialRoles.length)
   const role = roles.find(({ id }) => id === selectedId)
   const permissions = drafts[selectedId] ?? role.permissions
@@ -164,9 +164,8 @@ export default function AdminRolesPage() {
           <section className="card admin-roles-panel" aria-labelledby="role-directory-title">
             <div className="admin-directory-heading">
               <div><h2 id="role-directory-title">Role Directory</h2><p>{roles.length} roles · {roles.filter((item) => item.custom).length} custom</p></div>
-              <AdminButton icon="search" aria-label="Search role directory" onClick={() => search.current.focus()} />
             </div>
-            <label className="admin-search role-directory-search"><Icon name="search" /><input ref={search} aria-label="Find a role" placeholder="Find a role…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+            <Search className="role-directory-search" label="Search roles" value={query} onChange={setQuery} />
             <ul className="role-list">
               {displayed.map((item) => (
                 <li key={item.id}>
@@ -230,7 +229,7 @@ export default function AdminRolesPage() {
       <dialog ref={dialog} className={editingRole ? 'admin-action-dialog' : undefined} aria-labelledby="role-dialog-title" onClose={() => setDialogTitle('')}>
         {editingRole ? <RoleForm key={dialogTitle + role.id} title={dialogTitle} role={dialogTitle === 'Duplicate role' ? role : null} onSubmit={addRole} onClose={() => dialog.current.close()} /> : <>
           <h2 id="role-dialog-title">{titleCase(dialogTitle)}</h2>
-          <p>{dialogTitle === 'Notifications' ? 'You have no demo notifications.' : 'This feature is pending integration.'}</p>
+          <p>{dialogTitle === 'Notifications' ? 'You have no notifications.' : 'This feature is pending integration.'}</p>
           <form method="dialog"><button className="button secondary">Close</button></form>
         </>}
       </dialog>

@@ -2,7 +2,7 @@ import { titleCase } from '../utils/titleCase.js'
 import { useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
-import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
 import WorkspaceActions from '../components/WorkspaceActions.jsx'
 import { Brand, financeUrl } from '../components/PageHeader.jsx'
@@ -267,14 +267,6 @@ export default function FinanceWorkspace() {
   ]
   const person = profile.firstName + ' ' + profile.lastName
   const linkedRecords = [...data.income, ...data.expenses, ...data.payments]
-  const searchEntries = [
-    ...Object.entries(financeSections).map(([section, [label]]) => ({ label: titleCase(navLabels[section] || label), url: link(section) })),
-    { label: 'Profile & Settings', url: link('settings') },
-    ...Object.entries(data).flatMap(([section, records]) => records.map((row) => ({
-      label: row.name, context: row.id + ' · ' + titleCase(navLabels[section] || financeSections[section][0]),
-      keywords: Object.values(row).join(' '), url: link(section, row.id), onSelect: () => show(section, row.id),
-    }))),
-  ]
   const rowView = view === 'payments' && tab === 1 ? 'income' : view === 'budgets' && tab === 2 ? 'approvals' : view
   const register = registers[rowView]
   const displayRows = (data[rowView] || []).map((row) => rowView === 'budgets'
@@ -419,12 +411,11 @@ export default function FinanceWorkspace() {
           <Icon name={icon} />{titleCase(navLabels[key] || label)}{navCounts[key] > 0 && <strong>{navCounts[key]}</strong>}
         </a>)}
       </nav>
-      <div className="admin-sidebar-end"><a className="workspace-profile-link" href={link('settings')}>Profile &amp; Settings</a><WorkspaceLogout />
+      <div className="admin-sidebar-end"><a className="workspace-profile-link" href={link('settings')} aria-current={view === 'settings' ? 'page' : undefined}>Profile &amp; Settings</a><WorkspaceLogout />
         <div className="admin-support"><strong>Need assistance?</strong><p>Contact the ERP support desk for help.</p></div></div>
     </aside>
     <div className="sales-main">
       <header className="sales-header admin-top finance-header">
-        <WorkspaceSearch entries={searchEntries} route={route} />
         <div className="actions"><span className="button secondary finance-period"><Icon name="calendar" />{period}<Icon name="chevronDown" /></span>
           <AdminButton icon="bell" className="button secondary finance-notifications" aria-label="Notifications" aria-haspopup="dialog" onClick={() => open('notifications')} />
           <a className="finance-profile" href={link('settings')}><span className="finance-avatar">{profile.firstName[0]}{profile.lastName[0]}</span>
@@ -563,7 +554,8 @@ function FinanceDialog({ modal, data, ledger, table, close, show, open, exportRe
       {report && <><Table label={name} headers={report[0]} rows={report[1].map((values, index) => [index, values])} />
         <div className="actions finance-report-actions"><AdminButton icon="download" onClick={() => exportReport(name, department)}>Export CSV</AdminButton>
           <AdminButton primary onClick={() => window.print()}>Print / Save PDF</AdminButton></div></>}
-      {kind === 'notifications' && <ul className="sales-followups">{data.approvals.filter(pending).map((request) => <li key={request.id}>
+      {kind === 'notifications' && !data.approvals.some(pending) && <p>You have no notifications.</p>}
+      {kind === 'notifications' && data.approvals.some(pending) && <ul className="sales-followups">{data.approvals.filter(pending).map((request) => <li key={request.id}>
         <button type="button" className="text-button" onClick={() => show('approvals', request.id)}>{request.name}</button><p>{request.status} · {rwf(request.amount)}</p>
       </li>)}</ul>}
     </div>

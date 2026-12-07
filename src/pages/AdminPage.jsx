@@ -1,4 +1,5 @@
 import { titleCase } from '../utils/titleCase.js'
+import { Search } from './AdminRecordsPages.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { downloadCsv } from '../utils/downloadCsv.js'
@@ -32,9 +33,14 @@ const metrics = [
 ]
 const pageSize = 7
 
+function readProfileId() {
+  const match = window.location.hash.match(/^#user-(\d+)$/)
+  return match ? Number(match[1]) : null
+}
+
 export default function AdminPage() {
   const [users, setUsers] = useState(exampleUsers)
-  const [profileId, setProfileId] = useState(null)
+  const [profileId, setProfileId] = useState(readProfileId)
   const [editorOpen, setEditorOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [department, setDepartment] = useState('')
@@ -45,7 +51,15 @@ export default function AdminPage() {
   const [dialogState, setDialogState] = useState(null)
   const nextId = useRef(exampleUsers.length)
   const dialog = useRef(null)
-  const search = useRef(null)
+
+  useEffect(() => {
+    function navigate() {
+      setProfileId(readProfileId())
+      setEditorOpen(false)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
 
   const profile = users.find((user) => user.id === profileId)
   useEffect(() => { document.title = (profile?.name ?? 'User Management') + ' | T-Kay Investment Ltd' }, [profile?.name])
@@ -110,7 +124,7 @@ export default function AdminPage() {
       <div className="admin-content">
         <AdminTop onNotifications={() => openDialog('Notifications')} />
 
-        {profile ? <AdminUserProfile user={profile} onBack={() => setProfileId(null)} onEdit={() => setEditorOpen(true)} onAction={openDialog} /> : <>
+        {profile ? <AdminUserProfile user={profile} onBack={() => { window.location.hash = '' }} onEdit={() => setEditorOpen(true)} onAction={openDialog} /> : <>
         <div className="admin-heading">
           <div><h1>User Management</h1><p>Manage people, access assignments and account lifecycle across T-Kay and AUCA.</p></div>
           <div className="actions">
@@ -135,9 +149,7 @@ export default function AdminPage() {
             <AdminButton icon="columns" onClick={() => openDialog('Columns')}>Columns</AdminButton>
           </div>
           <div className="admin-filters">
-            <label className="admin-search">
-              <Icon name="search" /><input ref={search} aria-label="Search name or email" placeholder="Search name or email…" value={query} onChange={(event) => changeFilter(setQuery, event.target.value)} />
-            </label>
+            <Search label="Search name or email" value={query} onChange={(value) => changeFilter(setQuery, value)} />
             {[
               ['All departments', department, setDepartment, departments],
               ['All roles', role, setRole, roles],
@@ -155,9 +167,9 @@ export default function AdminPage() {
               <thead><tr>{visibleColumns.map(([key, label]) => <th key={key} scope="col">{titleCase(label)}</th>)}</tr></thead>
               <tbody>
                 {filtered.slice(start, start + pageSize).map((user) => (
-                  <tr key={user.id} className="user-directory-row" onClick={() => setProfileId(user.id)}>
+                  <tr key={user.id} className="user-directory-row" onClick={() => { window.location.hash = 'user-' + user.id }}>
                     {visibleColumns.map(([key]) => (
-                      <td key={key}>{key === 'status' ? <span className="admin-status" data-status={user.status}>{user.status}</span> : key === 'name' ? <button type="button" className="user-name">{user.name}</button> : user[key]}</td>
+                      <td key={key}>{key === 'status' ? <span className="admin-status" data-status={user.status}>{user.status}</span> : key === 'name' ? <button type="button" className="user-name" data-row-details>{user.name}</button> : user[key]}</td>
                     ))}
                   </tr>
                 ))}
@@ -215,7 +227,7 @@ export default function AdminPage() {
           </div>
         )}
         {dialogType === 'Filters' && <p>Use the department, role and status selectors to refine the directory. <button className="text-button" type="button" onClick={() => { setQuery(''); setDepartment(''); setRole(''); setStatus(''); setPage(1); dialog.current.close() }}>Clear Filters</button></p>}
-        {dialogType === 'Notifications' && <p>You have no demo notifications.</p>}
+        {dialogType === 'Notifications' && <p>You have no notifications.</p>}
         {dialogType && !['Reset password', 'Suspend user', 'Reactivate user', 'Columns', 'Filters', 'Notifications'].includes(dialogType) && <p>This feature is pending integration.</p>}
         <form method="dialog"><button className="button secondary">Close</button></form>
         </>}

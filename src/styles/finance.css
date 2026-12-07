@@ -5,8 +5,8 @@
 .finance-workspace-label { display: grid; gap: 0.25rem; padding: 0 0.6rem; }
 .finance-workspace-label small { color: #a8bdc7; text-transform: uppercase; font-weight: 700; }
 .finance-workspace-label strong { font-size: 1rem; font-weight: 500; }
-.finance-header .store-workspace-search { width: min(24rem, 100%); }
-.finance-header .admin-search, .finance-filters .admin-search { background: #f5f7f8; }
+.finance-header { justify-content: flex-end; }
+.finance-filters .admin-search { background: #f5f7f8; }
 .finance-period { cursor: default; }
 .finance-profile { display: flex; align-items: center; gap: 0.6rem; color: inherit; }
 .finance-profile small { display: block; color: var(--muted); }
@@ -117,7 +117,6 @@
   color: #17252e;
 }
 [data-finance-overview] .finance-header { min-height: 4.3rem; }
-[data-finance-overview] .finance-header .store-workspace-search { width: min(22.5rem, 100%); }
 [data-finance-overview] .finance-content { gap: 1.15rem; }
 [data-finance-overview] .finance-heading h1 { font-size: 1.6rem; font-weight: 400; }
 [data-finance-overview] :is(.finance-heading, .finance-header) .button {

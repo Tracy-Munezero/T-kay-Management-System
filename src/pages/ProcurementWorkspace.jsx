@@ -2,7 +2,7 @@ import { titleCase } from '../utils/titleCase.js'
 import { useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
-import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
 import { Brand, procurementUrl } from '../components/PageHeader.jsx'
 import WorkspaceActions from '../components/WorkspaceActions.jsx'
@@ -487,7 +487,7 @@ export default function ProcurementWorkspace() {
 
   return <main className={'admin-layout sales-layout' + (orderDetail ? ' procurement-print-order' : '')}>
     <aside className="admin-sidebar sales-sidebar">
-      <Brand href={import.meta.env.BASE_URL} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
+      <Brand href={href('overview')} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
       <div className="admin-workspace-label"><small>Current workspace</small><strong>Procurement Team</strong></div>
       <nav className="admin-nav" aria-label="Procurement workspace"><small>Workspace</small>
         {sections.map(([id, label, icon]) => <a key={id} href={href(id)} aria-current={view === id ? 'page' : orderForm && id === 'orders' ? 'location' : undefined}><Icon name={icon} />{titleCase(label)}</a>)}
@@ -502,12 +502,7 @@ export default function ProcurementWorkspace() {
       <header className="sales-header admin-top">
         <div><small>Procurement Team / {titleCase(title)}</small><h1>{titleCase(heading)}</h1></div>
         <div className="actions">
-          <WorkspaceSearch entries={[...sections.map(([id, label]) => ({ label: titleCase(label), url: href(id) })), { label: 'Profile & Settings', url: href('settings') },
-            ...suppliers.map((item) => ({ label: item.name, context: item.id + ' · ' + item.contact, url: href('suppliers', item.id) })),
-            ...orders.map((item) => ({ label: item.id, context: supplierName(item.supplierId) + ' · ' + item.status, url: href('orders', item.id) })),
-            ...deliveries.map((item) => ({ label: item.id, context: item.orderId + ' · ' + supplierName(orderFor(item.orderId)?.supplierId), url: href('deliveries', item.id) })),
-            ...approvals.map((item) => ({ label: item.id, context: item.orderId + ' · ' + item.assignee, url: href('approvals', item.id) })),
-          ]} />
+
           <AdminButton icon="bell" aria-label="Notifications" aria-haspopup="dialog" onClick={() => setEditor({ title: 'Notifications', kind: 'notifications' })} />
           <a className="sales-identity" href={href('settings')}><strong>{profile.firstName} {profile.lastName}</strong><small>Procurement officer</small></a>
         </div>
@@ -611,7 +606,10 @@ export default function ProcurementWorkspace() {
     </div>
     <dialog className="admin-action-dialog sales-quotation-dialog" ref={dialog} aria-labelledby="procurement-dialog-title" onClose={() => setEditor(null)}>
       {editor?.kind === 'notifications' ? <div className="admin-action-form"><header className="user-editor-header"><h2 id="procurement-dialog-title">Notifications</h2><AdminButton aria-label="Close dialog" onClick={close}>✕</AdminButton></header><div className="user-editor-body">
-        <EventDetails labels={['Pending approvals', 'Late shipments']} values={[pending.length, deliveries.filter(({ flag }) => flag === 'Late').length]} />
+        {pending.length || deliveries.some(({ flag }) => flag === 'Late') ? <ul className="sales-followups">
+          {pending.map((item) => <li key={item.id}><a href={href('approvals', item.id)} onClick={close}>{item.id} · {item.orderId}</a><p>Pending approval · {item.assignee}</p></li>)}
+          {deliveries.filter(({ flag }) => flag === 'Late').map((item) => <li key={item.id}><a href={href('deliveries', item.id)} onClick={close}>{item.id} · {item.orderId}</a><p>Late shipment · {date(item.eta)}</p></li>)}
+        </ul> : <p>You have no notifications.</p>}
       </div></div> : editor && <ProcurementEditor editor={editor} suppliers={suppliers} onClose={close} onSave={save} />}
     </dialog>
   </main>

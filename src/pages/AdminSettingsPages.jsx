@@ -2,7 +2,7 @@ import { titleCase } from '../utils/titleCase.js'
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useState } from 'react'
 import { AdminButton } from '../components/AdminShell.jsx'
-import { Metrics, Notice, RecordsPage, Table } from './AdminRecordsPages.jsx'
+import { Metrics, Notice, RecordsPage, Search, Table } from './AdminRecordsPages.jsx'
 import '../styles/admin-settings.css'
 
 const security = [
@@ -186,11 +186,12 @@ function SettingsPage({ isSecurity }) {
     <RecordsPage title={isSecurity ? 'Security Settings' : 'System Configuration'}
       active={isSecurity ? 'Security Settings' : 'System Configuration'}
       description={isSecurity ? 'Manage account, session and trusted network policies.' : 'Manage organization, financial, communication and platform settings.'}
-      query={query} setQuery={setQuery} searchLabel="Search settings" modal={modal} setModal={setModal}
+      modal={modal} setModal={setModal}
       actions={<><AdminButton disabled={!pending.length} onClick={() => { setDraft(saved); setNotice('Changes discarded.') }}>Discard Changes</AdminButton>
         <AdminButton primary icon={isSecurity ? 'shield' : 'settings'} disabled={!pending.length} onClick={isSecurity ? reviewSecurityPolicy : save}>{isSecurity ? 'Save Security Policy' : 'Save Configuration'}</AdminButton></>}>
       {notice && <p role="status" className="settings-notice">{notice}</p>}
       <Metrics items={summary} />
+      <div className="admin-filters"><Search label="Search settings" value={query} onChange={setQuery} /></div>
       {!visible.some((column) => column.length) && <p className="settings-notice">No settings match your search.</p>}
       <div className="settings-columns">
         {visible.map((column, index) => (
