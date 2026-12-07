@@ -1,6 +1,7 @@
 import { titleCase } from '../utils/titleCase.js'
 import { useEffect } from 'react'
 import { Brand } from '../components/PageHeader.jsx'
+import { termsUrl, privacyUrl } from '../routes.js'
 import { privacy, terms } from './legalContent.js'
 import '../styles/legal.css'
 

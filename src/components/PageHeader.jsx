@@ -1,3 +1,4 @@
+import { signInUrl, signUpUrl } from '../routes.js'
 import { titleCase } from '../utils/titleCase.js'
 import Icon from './Icon.jsx'
 
