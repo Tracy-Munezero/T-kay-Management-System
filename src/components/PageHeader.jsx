@@ -8,24 +8,26 @@ export const navigation = [
   ['Partnership', '#partnership'],
 ]
 
-export const financeUrl = import.meta.env.BASE_URL + 'finance'
-export const executiveUrl = import.meta.env.BASE_URL + 'executive'
-export const storeUrl = import.meta.env.BASE_URL + 'store'
-export const procurementUrl = import.meta.env.BASE_URL + 'procurement'
-export const salesUrl = import.meta.env.BASE_URL + 'sales'
-export const adminUrl = import.meta.env.BASE_URL + 'admin'
-export const adminProfileUrl = adminUrl + '/profile'
-export const adminRolesUrl = adminUrl + '/roles'
-export const adminModulesUrl = adminUrl + '/module-access'
-export const adminLogsUrl = adminUrl + '/access-logs'
-export const adminAuditUrl = adminUrl + '/audit-trail'
-export const adminSecurityUrl = adminUrl + '/security-settings'
-export const adminConfigurationUrl = adminUrl + '/system-configuration'
-export const adminWorkflowsUrl = adminUrl + '/workflows'
-export const adminHealthUrl = adminUrl + '/system-health'
-export const signInUrl = import.meta.env.BASE_URL + 'signin'
-export const signUpUrl = import.meta.env.BASE_URL + 'signup'
-export const forgotPasswordUrl = import.meta.env.BASE_URL + 'forgot-password'
+export {
+  financeUrl,
+  executiveUrl,
+  storeUrl,
+  procurementUrl,
+  salesUrl,
+  adminUrl,
+  adminProfileUrl,
+  adminRolesUrl,
+  adminModulesUrl,
+  adminLogsUrl,
+  adminAuditUrl,
+  adminSecurityUrl,
+  adminConfigurationUrl,
+  adminWorkflowsUrl,
+  adminHealthUrl,
+  signInUrl,
+  signUpUrl,
+  forgotPasswordUrl,
+} from '../routes.js'
 
 export function Brand({ href = "#top", name = "T-Kay Investment Ltd", subtitle = "in collaboration with AUCA" }) {
   return (

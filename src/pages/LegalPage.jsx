@@ -4,8 +4,7 @@ import { Brand } from '../components/PageHeader.jsx'
 import { privacy, terms } from './legalContent.js'
 import '../styles/legal.css'
 
-export const termsUrl = import.meta.env.BASE_URL + 'legal/terms-of-use'
-export const privacyUrl = import.meta.env.BASE_URL + 'legal/privacy-policy'
+export { termsUrl, privacyUrl } from '../routes.js'
 
 export default function LegalPage({ policy }) {
   const isPrivacy = policy === 'privacy'
