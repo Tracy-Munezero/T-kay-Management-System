@@ -71,9 +71,9 @@ export default function SignInVerification({ email, onReturn, onVerified }) {
       <div className="recovery-content">
         <section className="card signin-card recovery-card recovery-confirmation" aria-labelledby="verified-title">
           <span className="signin-role-icon"><Icon name="check" /></span>
-          <h1 id="verified-title" ref={heading} tabIndex={-1}>Code verified</h1>
+          <h1 id="verified-title" ref={heading} tabIndex={-1}>Code Verified</h1>
           <p>You’ve completed the sign-in preview. Workspace access requires the authentication service.</p>
-          <button className="button signin-submit" type="button" onClick={onReturn}>Back to sign-in</button>
+          <button className="button signin-submit" type="button" onClick={onReturn}>Back to Sign-In</button>
         </section>
       </div>
     )
@@ -83,13 +83,13 @@ export default function SignInVerification({ email, onReturn, onVerified }) {
     <div className="recovery-content">
       <section className="card signin-card recovery-card verification-card" aria-labelledby="verification-title">
         <span className="signin-role-icon"><Icon name="shield" /></span>
-        <h1 id="verification-title" ref={heading} tabIndex={-1}>{invalid ? 'Let’s try a new code' : 'Verify your sign-in'}</h1>
+        <h1 id="verification-title" ref={heading} tabIndex={-1}>{invalid ? 'Let’s Try a New Code' : 'Verify Your Sign-In'}</h1>
         <p>{invalid ? `Complete the security check for ${email}.` : 'Enter the one-time code from your work email to continue.'} For this preview, use <strong>{previewCode}</strong>.</p>
 
         {!invalid && (
           <div className="verification-email">
             <strong>{email}</strong>
-            <button className="text-button" type="button" onClick={onReturn}>Change email · Return to sign-in</button>
+            <button className="text-button" type="button" onClick={onReturn}>Change Email · Return to Sign-In</button>
           </div>
         )}
 
@@ -123,18 +123,18 @@ export default function SignInVerification({ email, onReturn, onVerified }) {
 
           {invalid ? (
             <>
-              <button className="button signin-submit" type="button" onClick={resend}>Resend verification code</button>
+              <button className="button signin-submit" type="button" onClick={resend}>Resend Verification Code</button>
               <p className="verification-note">A new code replaces earlier codes in the live service. Check your spam folder if it doesn’t arrive.</p>
-              <button className="button secondary" type="button" onClick={() => remaining ? startEntry() : resend()}>Verify a new code</button>
-              <button className="text-button verification-change" type="button" onClick={onReturn}>Change email · Return to sign-in</button>
+              <button className="button secondary" type="button" onClick={() => remaining ? startEntry() : resend()}>Verify a New Code</button>
+              <button className="text-button verification-change" type="button" onClick={onReturn}>Change Email · Return to Sign-In</button>
             </>
           ) : (
             <>
               <p className="verification-note">Only select this on a private device.</p>
-              <button className="button signin-submit" type="submit">Verify and continue</button>
+              <button className="button signin-submit" type="submit">Verify and Continue</button>
               <p className="verification-note">Didn’t receive a code? {resendIn
                 ? <>Resend in <span role="timer">{formatTime(resendIn)}</span></>
-                : <button className="text-button" type="button" onClick={resend}>Resend verification code</button>}</p>
+                : <button className="text-button" type="button" onClick={resend}>Resend Verification Code</button>}</p>
               <div className="recovery-protection">
                 <Icon name="shield" />
                 <div><strong>An extra layer of protection</strong><p>This check confirms it’s you. Your assigned workspace and permissions stay the same.</p></div>
@@ -142,7 +142,7 @@ export default function SignInVerification({ email, onReturn, onVerified }) {
             </>
           )}
         </form>
-        <button className="text-button recovery-back" type="button" onClick={onReturn}><Icon name="back" /> Back to sign-in</button>
+        <button className="text-button recovery-back" type="button" onClick={onReturn}><Icon name="back" /> Back to Sign-In</button>
       </section>
       <p className="recovery-support">Having trouble? Contact your T-Kay support desk.</p>
     </div>

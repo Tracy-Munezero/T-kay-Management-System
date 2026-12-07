@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import { useState } from 'react'
 import { AdminButton } from './AdminShell.jsx'
 import { salesUrl } from './PageHeader.jsx'
@@ -16,15 +17,15 @@ export function InventoryStockPanels({ item }) {
   return (
     <div className="sales-overview-bottom">
       <section className="card sales-panel">
-        <h2>Stock availability · {item.sku}</h2>
+        <h2>Stock Availability · {item.sku}</h2>
         <EventDetails labels={['Product', 'Warehouse', 'Availability', 'Reserved for']} values={[
           item.product, cement ? item.warehouse + ' · WH-RW-KGL · Bin A-01' : item.warehouse,
           item.onHand + ' on hand − ' + item.reserved + ' reserved = ' + item.available + ' available',
-          cement ? <a className="sales-record-link" href={salesUrl + '#orders/SO-RW-0264'}>SO-RW-0264 · Kigali Builders Ltd · 100 bags</a> : '—',
+          cement ? <a className="sales-record-link" href={salesUrl + '#orders/SO-RW-0264'}>SO-RW-0264 · Kigali Builders Ltd · 100 Bags</a> : '—',
         ]} />
       </section>
       <section className="card sales-panel">
-        <h2>Incoming stock &amp; promise date</h2>
+        <h2>Incoming Stock &amp; Promise Date</h2>
         <EventDetails labels={['Open purchase order', 'Remaining receipt', 'Available in snapshot', 'Record updated']} values={[
           cement ? 'PO-RW-0186 · Rwanda Steel Ltd' : '—',
           cement ? '120 bags · ETA 26 Oct 2026' : '—',
@@ -45,16 +46,16 @@ export function InventoryAvailabilityPage({ item }) {
   return (
     <>
       <div className="admin-heading sales-intro">
-        <div><p>{item.sku} · {item.category} · {item.warehouse}</p><a className="text-button" href={salesUrl + '#inventory'}>Back to inventory availability</a></div>
+        <div><p>{item.sku} · {item.category} · {item.warehouse}</p><a className="text-button" href={salesUrl + '#inventory'}>Back to Inventory Availability</a></div>
         <strong className="sales-order-status" data-stock-status={item.status}>{item.status}</strong>
       </div>
       <div className="admin-metrics">
         {stockMetrics.map(([label, amount, note]) => (
-          <div className="card admin-metric" key={label}><div>{label}</div><strong>{currency(amount)} {item.unit}</strong><small>{note}</small></div>
+          <div className="card admin-metric" key={label}><div>{titleCase(label)}</div><strong>{currency(amount)} {item.unit}</strong><small>{note}</small></div>
         ))}
       </div>
       <section className="card sales-panel sales-stock-breakdown">
-        <h2>Warehouse stock breakdown</h2>
+        <h2>Warehouse Stock Breakdown</h2>
         {item.onHand > 0 ? (
           <>
             <progress value={item.available} max={item.onHand} aria-label="Available share of on-hand stock" />
@@ -104,9 +105,9 @@ export function SalesRegisters({ view, query, setQuery, orders, invoices, custom
   return (
     <>
       {isInventory && <div className="sales-information"><strong>Read-only · Sales stock visibility</strong><p>View quantities and warehouse availability. Store Managers handle stock updates.</p></div>}
-      <div className="admin-metrics">{metrics.map(([label, value, note]) => <div className="card admin-metric" key={label}><div>{label}</div><strong>{value}</strong><small>{note}</small></div>)}</div>
+      <div className="admin-metrics">{metrics.map(([label, value, note]) => <div className="card admin-metric" key={label}><div>{titleCase(label)}</div><strong>{value}</strong><small>{note}</small></div>)}</div>
       {!isInventory && <div className="card actions sales-tabs" aria-label="Filter by status">{['', ...(isOrders ? orderStatuses : invoiceStatuses)].map((value) =>
-        <button className="user-name" type="button" key={value} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1) }}>{value || 'All'} ({value ? items.filter((item) => item.status === value).length : items.length})</button>)}</div>}
+        <button className="user-name" type="button" key={value} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1) }}>{titleCase(value || 'All')} ({value ? items.filter((item) => item.status === value).length : items.length})</button>)}</div>}
       <div className="admin-filters sales-filters">
         <Search label={isInventory ? 'Search product or SKU' : isOrders ? 'Search order, customer or quotation' : 'Search invoice, customer or order'} value={query} onChange={(value) => { setQuery(value); setPage(1) }} />
         {config.map(([key, label, empty]) => <Select key={key} label={label} empty={empty} values={choices(items, key)} value={filters[key] ?? ''} onChange={(value) => { setFilters((current) => ({ ...current, [key]: value })); setPage(1) }} formatOption={key === 'customerId' ? customerName : ['issued', 'due', 'date'].includes(key) ? date : undefined} />)}

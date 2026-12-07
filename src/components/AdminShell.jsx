@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import { useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import { Brand, adminUrl, adminRolesUrl, adminModulesUrl, adminLogsUrl, adminAuditUrl, adminSecurityUrl, adminConfigurationUrl, adminWorkflowsUrl, adminHealthUrl, adminProfileUrl, signInUrl } from './PageHeader.jsx'
@@ -11,7 +12,7 @@ const workspace = [
 ]
 
 export function AdminButton({ icon, children, primary, ...props }) {
-  return <button type="button" className={`button ${primary ? 'primary' : 'secondary'}`} {...props}>{icon && <Icon name={icon} />}{children}</button>
+  return <button type="button" className={`button ${primary ? 'primary' : 'secondary'}`} {...props}>{icon && <Icon name={icon} />}{typeof children === 'string' ? titleCase(children) : children}</button>
 }
 
 function AdminWorkspaceSearch() {
@@ -34,7 +35,7 @@ function AdminWorkspaceSearch() {
         <input type="search" aria-label="Search workspace" placeholder="Search workspace…" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       {term && <div className="card admin-workspace-results">
-        {matches.length ? matches.map(([label, , href]) => <a key={href} href={href}>{label}</a>) : <p role="status">No workspace results.</p>}
+        {matches.length ? matches.map(([label, , href]) => <a key={href} href={href}>{titleCase(label)}</a>) : <p role="status">No workspace results.</p>}
       </div>}
     </div>
   )
@@ -59,10 +60,10 @@ export function WorkspaceLogout() {
         </button>
       <dialog className="admin-logout-dialog" ref={logoutDialog} aria-labelledby="logout-title">
         <span className="admin-logout-icon"><Icon name="logout" /></span>
-        <h2 id="logout-title">Are you sure you want to log out?</h2>
+        <h2 id="logout-title">Are You Sure You Want to Log Out?</h2>
         <form className="actions" method="dialog">
           <button className="button secondary" autoFocus>Cancel</button>
-          <a className="button admin-logout-confirm" href={signInUrl}>Log out</a>
+          <a className="button admin-logout-confirm" href={signInUrl}>Log Out</a>
         </form>
       </dialog>
     </>
@@ -78,13 +79,13 @@ export function AdminSidebar({ active, onUnavailable }) {
       <nav className="admin-nav" aria-label="Admin workspace">
         <small>Role workspace</small>
         {workspace.map(([label, icon, href]) => href ? (
-          <a key={label} href={href} aria-current={label === active ? 'page' : undefined}><Icon name={icon} />{label}</a>
+          <a key={label} href={href} aria-current={label === active ? 'page' : undefined}><Icon name={icon} />{titleCase(label)}</a>
         ) : (
-          <button type="button" key={label} onClick={() => onUnavailable(label)}><Icon name={icon} />{label}</button>
+          <button type="button" key={label} onClick={() => onUnavailable(label)}><Icon name={icon} />{titleCase(label)}</button>
         ))}
       </nav>
       <div className="admin-sidebar-end">
-        <a className="workspace-profile-link" href={adminProfileUrl} aria-current={active === 'Profile & settings' ? 'page' : undefined}>Profile &amp; settings</a>
+        <a className="workspace-profile-link" href={adminProfileUrl} aria-current={active === 'Profile & settings' ? 'page' : undefined}>Profile &amp; Settings</a>
         <WorkspaceLogout />
         <div className="admin-support"><strong>Need assistance?</strong><p>Contact the ERP support desk for help.</p></div>
       </div>

@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import { useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
@@ -30,13 +31,13 @@ const href = (section, id) => procurementUrl + '#' + section + (id ? '/' + id : 
 const readRoute = () => window.location.hash.slice(1) || 'overview'
 
 function Panel({ title, note, children }) {
-  return <section className="card sales-panel"><h2>{title}</h2>{note && <p className="records-caption">{note}</p>}{children}</section>
+  return <section className="card sales-panel"><h2>{titleCase(title)}</h2>{note && <p className="records-caption">{note}</p>}{children}</section>
 }
 
 function StatusTabs({ options, selected, counts, onSelect }) {
   return <div className="card actions sales-tabs" aria-label="Filter by status">
     {options.map((option) => <button key={option} type="button" className="user-name" aria-pressed={selected === option}
-      onClick={() => onSelect(option)}>{option} ({counts(option)})</button>)}
+      onClick={() => onSelect(option)}>{titleCase(option)} ({counts(option)})</button>)}
   </div>
 }
 
@@ -59,17 +60,17 @@ function PurchaseOrderDetail({ order, supplier, shipment, requests, onEdit, onSu
     <section className="procurement-order-detail">
       <div className="actions procurement-order-controls">
         <strong className="sales-order-status" data-po-status={order.status}>{order.status}</strong>
-        {shipment && <a className="button primary" href={href('deliveries', shipment.id)}>Track receipt</a>}
+        {shipment && <a className="button primary" href={href('deliveries', shipment.id)}>Track Receipt</a>}
         <AdminButton onClick={() => window.print()}>Print / Save PO as PDF</AdminButton>
-        {order.status === 'Draft' && <><AdminButton onClick={onEdit}>Edit purchase order</AdminButton><AdminButton primary onClick={onSubmit}>Submit for approval</AdminButton></>}
-        {pending && <AdminButton onClick={() => onWithdraw(pending)}>Withdraw request</AdminButton>}
-        {order.status === 'Approved' && <AdminButton primary onClick={onSend}>Mark as sent</AdminButton>}
+        {order.status === 'Draft' && <><AdminButton onClick={onEdit}>Edit Purchase Order</AdminButton><AdminButton primary onClick={onSubmit}>Submit for Approval</AdminButton></>}
+        {pending && <AdminButton onClick={() => onWithdraw(pending)}>Withdraw Request</AdminButton>}
+        {order.status === 'Approved' && <AdminButton primary onClick={onSend}>Mark as Sent</AdminButton>}
         {['Approved', 'Sent', 'Partially received'].includes(order.status) &&
-          <AdminButton onClick={onAmend} disabled={Boolean(order.amendmentRequested)}>{order.amendmentRequested ? 'Amendment requested' : 'Request amendment'}</AdminButton>}
+          <AdminButton onClick={onAmend} disabled={Boolean(order.amendmentRequested)}>{order.amendmentRequested ? 'Amendment Requested' : 'Request Amendment'}</AdminButton>}
       </div>
       <div className="sales-dashboard-grid">
         <div>
-          <Panel title="Supplier & delivery destination">
+          <Panel title="Supplier & Delivery Destination">
             <EventDetails labels={['Supplier', 'Supplier contact', 'Payment terms', 'Destination', 'Expected delivery', 'Supplier reference']}
               values={[
                 supplier ? <a className="sales-record-link" href={href('suppliers', supplier.id)}>{supplier.name} · {supplier.id}</a> : '—',
@@ -78,7 +79,7 @@ function PurchaseOrderDetail({ order, supplier, shipment, requests, onEdit, onSu
                 order.warehouse + (shipment ? ' · Receiving dock ' + shipment.dock : ''), date(order.expected), order.supplierReference ?? '—',
               ]} />
           </Panel>
-          <Panel title="Ordered vs received" note="Quantities and costs in RWF">
+          <Panel title="Ordered vs Received" note="Quantities and costs in RWF">
             {order.lines?.length ? <Table label="Ordered and received quantities" headers={['Item / SKU', 'Ordered', 'Received', 'Remaining', 'Unit cost', 'Line total']}
               rows={order.lines.map((line) => [line.sku, [
                 line.sku + ' · ' + line.product, line.ordered, line.received, line.ordered - line.received,
@@ -90,17 +91,17 @@ function PurchaseOrderDetail({ order, supplier, shipment, requests, onEdit, onSu
             <div className="sales-quote-totals"><EventDetails labels={subtotal == null ? ['Total'] : ['Subtotal', 'VAT · ' + order.taxRate + '%', 'Total']}
               values={(subtotal == null ? [order.amount] : [subtotal, order.amount - subtotal, order.amount]).map((value) => money(value) + ' RWF')} /></div>
           </Panel>
-          <Panel title="Documents & supplier communication">
+          <Panel title="Documents & Supplier Communication">
             <Table label="Purchase order documents" headers={['Document / reference', 'Action']} rows={[
               [order.id, [order.id + ' · Purchase order', <AdminButton onClick={() => window.print()}>Print / Save as PDF</AdminButton>]],
               ...(order.supplierReference ? [['reference', [order.supplierReference, 'Supplier quotation reference']]] : []),
               ...(shipment && order.received > 0 ? [[shipment.id, [shipment.id === 'SHP-RW-0058' ? 'GRN-RW-0094 · Goods receipt' : shipment.id,
-                <a className="sales-record-link" href={href('deliveries', shipment.id)}>View receipt tracking</a>]]] : []),
+                <a className="sales-record-link" href={href('deliveries', shipment.id)}>View Receipt Tracking</a>]]] : []),
             ]} />
           </Panel>
         </div>
         <div>
-          <Panel title="Status & approval chain">
+          <Panel title="Status & Approval Chain">
             <ActivityList events={[...history, ...(order.amendmentRequested ? [['Amendment requested', date(order.amendmentRequested)]] : [])]} />
           </Panel>
           <div className="sales-information"><strong>Receiving is managed by Store Managers</strong><p>Track shipment progress and expected delivery here.</p></div>
@@ -143,48 +144,48 @@ function PurchaseOrderForm({ suppliers, order, backTo, onSave }) {
   return <form className="sales-create-form" onSubmit={submit}>
     <div className="sales-dashboard-grid">
       <div>
-        <Panel title="Supplier & delivery">
+        <Panel title="Supplier & Delivery">
           <div className="user-field-pair procurement-order-fields">
             <label className="setting-field">Supplier *
               <select name="supplierId" required defaultValue={order?.supplierId ?? ''}>
-                <option value="" disabled>Select a supplier</option>
+                <option value="" disabled>Select a Supplier</option>
                 {suppliers.map(({ id, name }) => <option key={id} value={id}>{name} · {id}</option>)}
               </select>
             </label>
-            <label className="setting-field">Receiving warehouse *
+            <label className="setting-field">Receiving Warehouse *
               <select name="warehouse" defaultValue={order?.warehouse}>{warehouseOptions.map((warehouse) => <option key={warehouse}>{warehouse}</option>)}</select>
             </label>
-            <label className="setting-field">Expected delivery *
+            <label className="setting-field">Expected Delivery *
               <input name="expected" type="date" min={order?.expected && order.expected < today() ? order.expected : today()} required defaultValue={order?.expected} />
             </label>
-            <label className="setting-field">Supplier reference
+            <label className="setting-field">Supplier Reference
               <input name="supplierReference" placeholder="Quote or supplier reference" defaultValue={order?.supplierReference} />
             </label>
           </div>
         </Panel>
-        <Panel title="Line items" note="Unit costs exclude VAT · RWF">
+        <Panel title="Line Items" note="Unit costs exclude VAT · RWF">
           <div className="sales-quote-items procurement-order-fields">
             {lines.map((line, index) => <div className="sales-quote-line" key={line.id}>
               <label className="setting-field">Product / SKU *
                 <select required value={line.sku} onChange={(event) => setLine(line.id, 'sku', event.target.value)}>
-                  <option value="" disabled>Select a product</option>
+                  <option value="" disabled>Select a Product</option>
                   {inventorySample.map(({ sku, product }) => <option key={sku} value={sku}>{sku} · {product}</option>)}
                 </select>
               </label>
               <label className="setting-field">Quantity *<input type="number" min="1" step="1" required value={line.ordered} onChange={(event) => setLine(line.id, 'ordered', event.target.value)} /></label>
-              <label className="setting-field">Unit cost *<input type="number" min="1" step="1" required value={line.unitCost} onChange={(event) => setLine(line.id, 'unitCost', event.target.value)} /></label>
-              <AdminButton icon="trash" title="Remove item" aria-label={'Remove item ' + (index + 1)} disabled={lines.length === 1}
+              <label className="setting-field">Unit Cost *<input type="number" min="1" step="1" required value={line.unitCost} onChange={(event) => setLine(line.id, 'unitCost', event.target.value)} /></label>
+              <AdminButton icon="trash" title="Remove Item" aria-label={'Remove item ' + (index + 1)} disabled={lines.length === 1}
                 onClick={() => setLines((current) => current.filter(({ id }) => id !== line.id))} />
             </div>)}
             <div><AdminButton onClick={() => {
               const id = nextLine.current++
               setLines((current) => [...current, { id, sku: '', ordered: '', unitCost: '' }])
-            }}>＋ Add item</AdminButton></div>
+            }}>＋ Add Item</AdminButton></div>
           </div>
         </Panel>
       </div>
       <div>
-        <Panel title="Order summary">
+        <Panel title="Order Summary">
           <label className="setting-field procurement-order-fields">Tax treatment
             <select value={taxRate} onChange={(event) => setTaxRate(Number(event.target.value))}>
               <option value={18}>VAT · 18%</option><option value={0}>No VAT</option>
@@ -202,8 +203,8 @@ function PurchaseOrderForm({ suppliers, order, backTo, onSave }) {
     {error && <p className="user-form-error" role="alert">{error}</p>}
     <div className="actions sales-create-actions">
       <a className="button" href={backTo}>Cancel</a>
-      <AdminButton type="submit">{order ? 'Save changes' : 'Save draft'}</AdminButton>
-      <AdminButton type="submit" primary value="approval">Submit for approval</AdminButton>
+      <AdminButton type="submit">{order ? 'Save Changes' : 'Save Draft'}</AdminButton>
+      <AdminButton type="submit" primary value="approval">Submit for Approval</AdminButton>
     </div>
   </form>
 }
@@ -226,32 +227,32 @@ function ProcurementEditor({ editor, suppliers, onClose, onSave }) {
     danger={editor.danger} onClose={onClose} onSubmit={submit}>
     {supplierEditor && <>
       <div className="user-field-pair sales-customer-fields">
-        <label className="setting-field">Registered supplier name *<input name="name" placeholder="Enter registered company name" required defaultValue={item?.name} /></label>
+        <label className="setting-field">Registered Supplier Name *<input name="name" placeholder="Enter registered company name" required defaultValue={item?.name} /></label>
         <label className="setting-field">TIN{required('tin') && ' *'}<input name="tin" inputMode="numeric" pattern="[0-9]{9}" maxLength={9} placeholder="Enter 9-digit TIN" required={required('tin')} defaultValue={item?.tin} /><small>Must be unique across supplier accounts.</small></label>
-        <label className="setting-field">Primary contact *<input name="contact" placeholder="Enter full name" required defaultValue={item?.contact} /></label>
+        <label className="setting-field">Primary Contact *<input name="contact" placeholder="Enter full name" required defaultValue={item?.contact} /></label>
         <label className="setting-field">Email{required('email') && ' *'}<input name="email" type="email" placeholder="Enter work email address" required={required('email')} defaultValue={item?.email} /></label>
         <label className="setting-field">Phone *<input name="phone" type="tel" placeholder="+250 788 000 000" required defaultValue={item?.phone} /></label>
         <label className="setting-field">Address{required('address') && ' *'}<input name="address" placeholder="Enter street, district and city" required={required('address')} defaultValue={item?.address} /></label>
-        <label className="setting-field">Supply category *<select name="category" required defaultValue={item?.category ?? ''}>
-          <option value="" disabled>Select supply category</option>
+        <label className="setting-field">Supply Category *<select name="category" required defaultValue={item?.category ?? ''}>
+          <option value="" disabled>Select Supply Category</option>
           {unique([...suppliersSample, ...suppliers].map(({ category }) => category).concat('Other')).map((category) => <option key={category}>{category}</option>)}
         </select></label>
-        <label className="setting-field">Payment terms *<select name="terms" defaultValue={item?.terms ?? 'Net 30'}>{paymentTerms.map((terms) => <option key={terms}>{terms}</option>)}</select></label>
-        <label className="setting-field">Lead time · working days{required('leadTime') && ' *'}<input name="leadTime" type="number" min="1" step="1" required={required('leadTime')} defaultValue={item ? item.leadTime : 6} /><small>Use a positive number of working days.</small></label>
-        <label className="setting-field">Trading status *<select name="status" defaultValue={item?.status ?? 'Active'}><option>Active</option><option>Preferred</option>{item?.status === 'Archived' && <option>Archived</option>}</select></label>
+        <label className="setting-field">Payment Terms *<select name="terms" defaultValue={item?.terms ?? 'Net 30'}>{paymentTerms.map((terms) => <option key={terms}>{terms}</option>)}</select></label>
+        <label className="setting-field">Lead Time · Working Days{required('leadTime') && ' *'}<input name="leadTime" type="number" min="1" step="1" required={required('leadTime')} defaultValue={item ? item.leadTime : 6} /><small>Use a positive number of working days.</small></label>
+        <label className="setting-field">Trading Status *<select name="status" defaultValue={item?.status ?? 'Active'}><option>Active</option><option>Preferred</option>{item?.status === 'Archived' && <option>Archived</option>}</select></label>
       </div>
       {!item && <p className="sales-information"><strong>Compliance review before first order</strong><br />Have the RDB registration and tax clearance ready for review. Finance manages supplier bank details and payment approval.</p>}
     </>}
     {kind === 'order' && <div className="user-field-pair sales-customer-fields">
       <label className="setting-field">Supplier<select name="supplierId" defaultValue={item?.supplierId ?? ''} required>
-        <option value="" disabled>Select a supplier</option>
+        <option value="" disabled>Select a Supplier</option>
         {suppliers.filter((supplier) => supplier.status !== 'Archived' || supplier.id === item?.supplierId).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
       </select></label>
       <label className="setting-field">Warehouse<select name="warehouse" defaultValue={item?.warehouse}>{warehouseOptions.map((warehouse) => <option key={warehouse}>{warehouse}</option>)}</select></label>
-      <label className="setting-field">Expected delivery<input name="expected" type="date" required min={item?.expected && item.expected < today() ? item.expected : today()} defaultValue={item?.expected} /></label>
+      <label className="setting-field">Expected Delivery<input name="expected" type="date" required min={item?.expected && item.expected < today() ? item.expected : today()} defaultValue={item?.expected} /></label>
       <label className="setting-field">Amount · RWF<input name="amount" type="number" required min="1" step="1" defaultValue={item?.amount} /></label>
     </div>}
-    {kind === 'eta' && <label className="setting-field">Expected arrival<input name="eta" type="date" defaultValue={item.eta} required /></label>}
+    {kind === 'eta' && <label className="setting-field">Expected Arrival<input name="eta" type="date" defaultValue={item.eta} required /></label>}
     {editor.description && <p>{editor.description}</p>}
     {error && <p className="user-form-error" role="alert">{error}</p>}
   </AdminActionForm>
@@ -300,7 +301,7 @@ export default function ProcurementWorkspace() {
   const orderDetail = view === 'orders' && orderFor(recordId)
   const deliveryDetail = view === 'deliveries' && deliveries.find(({ id }) => id === recordId)
   const heading = supplierDetail?.name || (orderDetail && 'Purchase order ' + orderDetail.id) || (deliveryDetail && 'Shipment ' + deliveryDetail.id) || title
-  useEffect(() => { document.title = heading + ' | T-Kay Investment Ltd' }, [heading])
+  useEffect(() => { document.title = titleCase(heading) + ' | T-Kay Investment Ltd' }, [heading])
 
   function close() { dialog.current.close() }
   function confirm(title, description, action, label = title, danger = false) {
@@ -406,13 +407,13 @@ export default function ProcurementWorkspace() {
     const request = approvals.find(({ orderId, status }) => orderId === item.id && status === 'Pending')
     return <WorkspaceActions id={item.id} label={item.id}>
       <a href={href('orders', item.id)}>View</a>
-      {shipment && <a href={href('deliveries', shipment.id)}>Track delivery</a>}
-      {item.status === 'Draft' && <><button onClick={() => create('order', item)}>Edit</button><button onClick={() => submitOrder(item)}>Submit for approval</button></>}
-      {request && <button onClick={() => withdraw(request)}>Withdraw request</button>}
-      {item.status === 'Approved' && <button onClick={() => markSent(item)}>Mark as sent</button>}
+      {shipment && <a href={href('deliveries', shipment.id)}>Track Delivery</a>}
+      {item.status === 'Draft' && <><button onClick={() => create('order', item)}>Edit</button><button onClick={() => submitOrder(item)}>Submit for Approval</button></>}
+      {request && <button onClick={() => withdraw(request)}>Withdraw Request</button>}
+      {item.status === 'Approved' && <button onClick={() => markSent(item)}>Mark as Sent</button>}
     </WorkspaceActions>
   }
-  function updateEta(item) { setEditor({ title: 'Update delivery ETA', kind: 'eta', item }) }
+  function updateEta(item) { setEditor({ title: 'Update Delivery ETA', kind: 'eta', item }) }
   function escalate(item) {
     confirm('Escalate shipment', 'Record a follow-up for ' + item.id + '.', () => {
       setDeliveries((current) => current.map((row) => row.id === item.id ? { ...row, escalated: true } : row))
@@ -455,7 +456,7 @@ export default function ProcurementWorkspace() {
     approvals: [['Pending requests', pending.length, 'Submitted by Procurement'], ['Awaiting Finance', pending.filter(({ stage }) => stage === 'Finance review').length, 'Budget and compliance review'], ['Awaiting Director', pending.filter(({ stage }) => stage === 'Director review').length, 'Commitments above 5M RWF'], ['Average review time', '1.4 days', 'October snapshot']],
   }
   const detail = supplierDetail || orderDetail || deliveryDetail
-  const approvalPolicy = <Panel title="Approval policy & thresholds"><EventDetails labels={['Up to 5M RWF', 'Above 5M RWF', 'After approval']}
+  const approvalPolicy = <Panel title="Approval Policy & Thresholds"><EventDetails labels={['Up to 5M RWF', 'Above 5M RWF', 'After approval']}
     values={['Finance approval', 'Finance review → Director approval', 'Procurement sends the approved order to the supplier']} /></Panel>
 
   const registerView = register && <>
@@ -489,7 +490,7 @@ export default function ProcurementWorkspace() {
       <Brand href={import.meta.env.BASE_URL} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
       <div className="admin-workspace-label"><small>Current workspace</small><strong>Procurement Team</strong></div>
       <nav className="admin-nav" aria-label="Procurement workspace"><small>Workspace</small>
-        {sections.map(([id, label, icon]) => <a key={id} href={href(id)} aria-current={view === id ? 'page' : orderForm && id === 'orders' ? 'location' : undefined}><Icon name={icon} />{label}</a>)}
+        {sections.map(([id, label, icon]) => <a key={id} href={href(id)} aria-current={view === id ? 'page' : orderForm && id === 'orders' ? 'location' : undefined}><Icon name={icon} />{titleCase(label)}</a>)}
       </nav>
       <div className="admin-sidebar-end">
         <a className="workspace-profile-link" href={href('settings')} aria-current={view === 'settings' ? 'page' : undefined}>Profile &amp; Settings</a>
@@ -499,7 +500,7 @@ export default function ProcurementWorkspace() {
     </aside>
     <div className="sales-main">
       <header className="sales-header admin-top">
-        <div><small>Procurement Team / {title}</small><h1>{heading}</h1></div>
+        <div><small>Procurement Team / {titleCase(title)}</small><h1>{titleCase(heading)}</h1></div>
         <div className="actions">
           {!detail && !orderForm && view !== 'settings' && <Search label="Search workspace" value={query} onChange={(value) => { setQuery(value); setPage(1) }} />}
           <a className="sales-identity" href={href('settings')}><strong>{profile.firstName} {profile.lastName}</strong><small>Procurement officer</small></a>
@@ -510,10 +511,10 @@ export default function ProcurementWorkspace() {
         {view !== 'settings' && !orderForm && <div className="admin-heading sales-intro">
           <div>{detail ? <>
             {orderDetail && <p>{supplierName(orderDetail.supplierId)} · Created {date(orderDetail.created)} · Buyer {orderDetail.buyer}</p>}
-            <a className="text-button" href={href(view)}>Back to {title.toLowerCase()}</a>
+            <a className="text-button" href={href(view)}>Back to {titleCase(title)}</a>
           </> : <><p>{description}</p><small>T-Kay Investment Ltd · Rwanda · Sample snapshot, 25 Oct 2026 · Currency RWF</small></>}</div>
           {!detail && ['overview', 'orders', 'suppliers'].includes(view) && <AdminButton primary icon="userAdd" onClick={() => create(view === 'suppliers' ? 'supplier' : 'order')}>
-            {view === 'suppliers' ? 'Add supplier' : 'Create purchase order'}
+            {view === 'suppliers' ? 'Add Supplier' : 'Create Purchase Order'}
           </AdminButton>}
         </div>}
         {orderForm && <>
@@ -521,29 +522,29 @@ export default function ProcurementWorkspace() {
           {(!recordId || orderFor(recordId)?.status === 'Draft')
             ? <PurchaseOrderForm key={route} suppliers={suppliers.filter(({ status }) => status !== 'Archived')}
                 order={orderFor(recordId)} backTo={procurementUrl + '#' + formOrigin.current} onSave={savePurchaseOrder} />
-            : <a className="text-button" href={href('orders')}>Back to purchase orders</a>}
+            : <a className="text-button" href={href('orders')}>Back to Purchase Orders</a>}
         </>}
         {notice && <p className="settings-notice sales-notice" role="status">{notice}</p>}
-        {!detail && metrics[view] && <div className="admin-metrics" aria-label="Procurement summary">{metrics[view].map(([label, value, note]) => <div key={label} className="card admin-metric"><div>{label}</div><strong>{value}</strong><small>{note}</small></div>)}</div>}
+        {!detail && metrics[view] && <div className="admin-metrics" aria-label="Procurement summary">{metrics[view].map(([label, value, note]) => <div key={label} className="card admin-metric"><div>{titleCase(label)}</div><strong>{value}</strong><small>{note}</small></div>)}</div>}
         {view === 'overview' && <>
-          <Panel title="Purchase order status" note="Preview records"><StatusTabs options={tabs} selected={status || tabs[0]} counts={(value) => orders.filter((item) => matchStatus(item, value)).length} onSelect={setStatus} /></Panel>
+          <Panel title="Purchase Order Status" note="Preview records"><StatusTabs options={tabs} selected={status || tabs[0]} counts={(value) => orders.filter((item) => matchStatus(item, value)).length} onSelect={setStatus} /></Panel>
           <div className="sales-dashboard-grid">
             <div>
-              <Panel title="Expected receipts & recent POs">
+              <Panel title="Expected Receipts & Recent POs">
                 <Table label="Recent purchase orders" headers={['Purchase order', 'Supplier', 'Expected', 'Value · RWF', 'Status']} rows={orders
                   .filter((item) => matchStatus(item, status) && orderCells(item).join(' ').toLowerCase().includes(query.trim().toLowerCase())).slice(0, 7)
                   .map((item) => [item.id, [<a className="sales-record-link" href={href('orders', item.id)}>{item.id}</a>, supplierName(item.supplierId), date(item.expected), money(item.amount), item.status]])} />
               </Panel>
-              <Panel title="Supplier performance" note="Rolling 90 days">{suppliersSample.slice(0, 2).map((item) => <div key={item.id}>
+              <Panel title="Supplier Performance" note="Rolling 90 days">{suppliersSample.slice(0, 2).map((item) => <div key={item.id}>
                 <div className="sales-target"><strong>{item.name}</strong><strong>{item.performance}% on time</strong></div>
                 <progress max="100" value={item.performance} aria-label={item.name + ' on-time delivery'} />
               </div>)}</Panel>
             </div>
             <div>
-              <Panel title="Pending approvals" note={pending.length + ' preview requests'}><ul className="sales-followups">{pending.slice(0, 3).map((item) => <li key={item.id}>
+              <Panel title="Pending Approvals" note={pending.length + ' preview requests'}><ul className="sales-followups">{pending.slice(0, 3).map((item) => <li key={item.id}>
                 <a className="text-button" href={href('approvals', item.id)}>● {item.orderId} · {money(orderFor(item.orderId)?.amount ?? 0)} RWF</a><p>{item.stage} · {item.assignee}</p>
               </li>)}</ul></Panel>
-              <Panel title="Delivery risk"><ul className="sales-stock">{deliveries.filter((item) => item.flag === 'Late' || orderFor(item.orderId)?.status === 'Partially received').map((item) => <li key={item.id} className={item.flag === 'Late' ? 'sales-delete-alert' : 'sales-information'}>
+              <Panel title="Delivery Risk"><ul className="sales-stock">{deliveries.filter((item) => item.flag === 'Late' || orderFor(item.orderId)?.status === 'Partially received').map((item) => <li key={item.id} className={item.flag === 'Late' ? 'sales-delete-alert' : 'sales-information'}>
                 <a className="sales-record-link" href={href('deliveries', item.id)}><strong>{item.orderId} · {item.flag === 'Late' ? 'Late shipment' : 'Partial receipt'}</strong></a><p>{date(item.eta)} · {orderFor(item.orderId)?.warehouse}</p>
               </li>)}</ul></Panel>
             </div>
@@ -561,18 +562,18 @@ export default function ProcurementWorkspace() {
               [selectedApproval.stage, selectedApproval.assignee + ' · ' + selectedApproval.status],
             ]} />
             {selectedApproval.status === 'Pending' && <div className="actions">
-              <AdminButton primary onClick={() => confirm('Record reminder', 'Record a follow-up for ' + selectedApproval.assignee + '.', () => setNotice('Approval reminder recorded in the preview.'))}>Send reminder</AdminButton>
-              <AdminButton onClick={() => withdraw(selectedApproval)}>Withdraw request</AdminButton>
+              <AdminButton primary onClick={() => confirm('Record reminder', 'Record a follow-up for ' + selectedApproval.assignee + '.', () => setNotice('Approval reminder recorded in the preview.'))}>Send Reminder</AdminButton>
+              <AdminButton onClick={() => withdraw(selectedApproval)}>Withdraw Request</AdminButton>
             </div>}
           </Panel>}
           <div className="sales-information">Finance and Directors make final approval decisions.</div></div>
         </div> : registerView)}
         {supplierDetail && <>
-          <div className="actions"><AdminButton onClick={() => create('supplier', supplierDetail)}>Edit supplier</AdminButton><AdminButton onClick={() => removeSupplier(supplierDetail)}>Delete supplier</AdminButton></div>
-          <Panel title="Supplier details"><EventDetails labels={[...register.headers, 'TIN', 'Email', 'Address', 'Lead time']}
+          <div className="actions"><AdminButton onClick={() => create('supplier', supplierDetail)}>Edit Supplier</AdminButton><AdminButton onClick={() => removeSupplier(supplierDetail)}>Delete Supplier</AdminButton></div>
+          <Panel title="Supplier Details"><EventDetails labels={[...register.headers, 'TIN', 'Email', 'Address', 'Lead time']}
             values={[...supplierCells(supplierDetail), supplierDetail.tin || '—', supplierDetail.email || '—', supplierDetail.address || '—',
               supplierDetail.leadTime ? supplierDetail.leadTime + ' working days' : '—']} /></Panel>
-          <Panel title="Linked purchase orders"><Table label="Linked purchase orders" headers={registers.orders.headers} rows={orders.filter(({ supplierId }) => supplierId === supplierDetail.id).map((item) => [item.id, [<a className="sales-record-link" href={href('orders', item.id)}>{item.id}</a>, ...orderCells(item).slice(1)]])} /></Panel>
+          <Panel title="Linked Purchase Orders"><Table label="Linked purchase orders" headers={registers.orders.headers} rows={orders.filter(({ supplierId }) => supplierId === supplierDetail.id).map((item) => [item.id, [<a className="sales-record-link" href={href('orders', item.id)}>{item.id}</a>, ...orderCells(item).slice(1)]])} /></Panel>
         </>}
         {orderDetail && <PurchaseOrderDetail order={orderDetail} supplier={supplierFor(orderDetail.supplierId)}
           shipment={deliveries.find(({ orderId }) => orderId === orderDetail.id)}
@@ -589,9 +590,9 @@ export default function ProcurementWorkspace() {
                 ['Expected at receiving dock', date(item.eta) + (item.time ? ' · ' + item.time : '') + ' · ' + order.warehouse],
                 ...(item.escalated ? [['Escalation recorded', 'Procurement follow-up requested']] : []),
               ]} />
-              <div className="actions"><AdminButton onClick={() => updateEta(item)}>Update ETA</AdminButton><a className="button" href={href('orders', item.orderId)}>View purchase order</a></div>
+              <div className="actions"><AdminButton onClick={() => updateEta(item)}>Update ETA</AdminButton><a className="button" href={href('orders', item.orderId)}>View Purchase Order</a></div>
             </Panel>
-            <Panel title="Warehouse coordination"><EventDetails labels={['Receiving location', 'Dock', 'Receiver', 'Destination bins', 'Carrier', 'Discrepancy', 'Supplier contact']}
+            <Panel title="Warehouse Coordination"><EventDetails labels={['Receiving location', 'Dock', 'Receiver', 'Destination bins', 'Carrier', 'Discrepancy', 'Supplier contact']}
               values={[order.warehouse, item.dock, item.receiver ?? '—', item.bins ?? '—', item.carrier ?? '—', item.discrepancy ?? '—', supplierFor(order.supplierId)?.contact ?? '—']} />
               <p className="sales-information">Store Managers verify goods and record receipts. Procurement coordinates supplier follow-up and ETAs.</p>
             </Panel>

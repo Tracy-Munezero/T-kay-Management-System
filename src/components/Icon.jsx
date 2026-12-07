@@ -1,4 +1,5 @@
 import {
+  AddCircle, ArrowDown2, Bank, Clock, Judge, MessageQuestion, MoneyRecive, Send2, TrendDown, TrendUp,
   Activity, ArchiveAdd, ArchiveTick, CalendarTick, ArrowLeft, DocumentUpload, Element3, ExportCurve, Filter, Logout, More, Notification, SearchNormal, Setting2, Scroll, ArrowRight, Box, Chart, DocumentText, Eye, EyeSlash, Grid2, Key, Lock,
   Profile2User, ReceiptText, ShieldTick, ShoppingCart, Sms, StatusUp,
   Edit2, SmsTracking, TickCircle, Trash, Truck, User, UserAdd, Wallet, Warning2,
@@ -6,6 +7,16 @@ import {
 
 const icons = {
   activity: Activity,
+  addCircle: AddCircle,
+  bank: Bank,
+  chevronDown: ArrowDown2,
+  clock: Clock,
+  help: MessageQuestion,
+  receivables: MoneyRecive,
+  send: Send2,
+  stamp: Judge,
+  trendingDown: TrendDown,
+  trendingUp: TrendUp,
   save: ArchiveAdd,
   saved: ArchiveTick,
   calendar: CalendarTick,

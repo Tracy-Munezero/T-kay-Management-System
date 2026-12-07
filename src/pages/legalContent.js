@@ -1,5 +1,5 @@
 export const terms = {
-  title: 'Terms of use',
+  title: 'Terms of Use',
   intro: 'These terms govern access to the T-Kay Integrated Business Management Platform, a school project developed in collaboration with AUCA. They apply to visitors, staff account applicants and authorized workspace users.',
   sections: [
     ['Access and approval', 'The staff workspace is intended for people authorized by T-Kay. Submit accurate information when requesting access and use your assigned work email. A request does not grant access. A workspace administrator reviews requests and assigns roles and permissions.'],
@@ -14,7 +14,7 @@ export const terms = {
 }
 
 export const privacy = {
-  title: 'Privacy policy',
+  title: 'Privacy Policy',
   intro: 'This policy describes how the T-Kay school project preview handles information and what must be documented before an operational staff workspace goes live.',
   sections: [
     ['Information entered in the preview', 'The sign-in, account request and password recovery forms run in your browser. The application does not submit these entries to a staff backend, create accounts, send emails or update passwords. The password recovery preview displays a partially masked version of the email you enter. Use fictional details and avoid entering real credentials or business records.'],

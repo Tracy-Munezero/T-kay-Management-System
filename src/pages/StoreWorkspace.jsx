@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
@@ -31,7 +32,7 @@ const receiptStatus = (item) => sum(item.lines, 'received') === sum(item.lines, 
 const dispatchStatus = (item) => sum(item.lines, 'dispatched') === sum(item.lines, 'ordered') ? 'Dispatched' : sum(item.lines, 'dispatched') > 0 ? 'Partially dispatched' : sum(item.lines, 'picked') === sum(item.lines, 'ordered') ? 'Ready to dispatch' : sum(item.lines, 'picked') > 0 ? 'Picking' : 'Confirmed'
 
 function Panel({ title, note, children }) {
-  return <section className="card sales-panel"><h2>{title}</h2>{note && <p className="records-caption">{note}</p>}{children}</section>
+  return <section className="card sales-panel"><h2>{titleCase(title)}</h2>{note && <p className="records-caption">{note}</p>}{children}</section>
 }
 
 function WarehouseDetails({ warehouse, products, receipts, dispatches, movements, onOpen }) {
@@ -68,29 +69,29 @@ function WarehouseDetails({ warehouse, products, receipts, dispatches, movements
 
   return <>
     <div className="admin-metrics">{metrics.map(([label, value, note]) => <div className="card admin-metric" key={label}>
-      <div>{label}</div><strong>{value}</strong><small>{note}</small>
+      <div>{titleCase(label)}</div><strong>{value}</strong><small>{note}</small>
     </div>)}</div>
     <div className="sales-dashboard-grid store-warehouse-grid">
       <div>
-        <Panel title="Locations, bins & item stock"><Table label="Stock by bin"
+        <Panel title="Locations, Bins & Item Stock"><Table label="Stock by bin"
           headers={['Zone / bin', 'Product / SKU', 'On hand', 'Reserved', 'Available', 'Capacity']}
           rows={stock.map((item) => {
             const zoneId = item.bin.split('-')[0]
             const zone = zones.find(([label]) => label.startsWith('Zone ' + zoneId + ' ·'))
             const utilization = warehouse.binOccupancy?.[item.bin] ?? (zone ? Math.round(100 * zone[1] / zone[2]) : null)
             return [item.id, [zoneId + ' · ' + item.bin, <a className="sales-record-link" href={link('inventory', item.id)}>{item.sku} · {item.product}</a>,
-              item.onHand + ' ' + item.unit, item.reserved, item.available, utilization == null ? '—' : utilization + '%']]
+            item.onHand + ' ' + item.unit, item.reserved, item.available, utilization == null ? '—' : utilization + '%']]
           })} /></Panel>
-        <Panel title="Receiving & dispatch tasks"><Table label="Warehouse tasks"
+        <Panel title="Receiving & Dispatch Tasks"><Table label="Warehouse tasks"
           headers={['Task / reference', 'Quantity', 'Scheduled', 'Assigned to', 'Status']}
           rows={tasks.map(([item, task, quantity, status]) => [task + item.id, [
-            <a className="sales-record-link" href={link('fulfillment', item.id)}>{task} · {item.id}</a>,
+            <a className="sales-record-link" href={link('fulfillment', item.id)}>{titleCase(task)} · {item.id}</a>,
             number(quantity) + ' units', date(item.date) + (item.time ? ' · ' + item.time : ''), item.assignee || '—', status,
           ]])} /></Panel>
       </div>
       <div>
-        <Panel title="Location details"><EventDetails labels={locationDetails.map(([label]) => label)} values={locationDetails.map(([, value]) => value)} /></Panel>
-        <Panel title="Recent movement history">
+        <Panel title="Location Details"><EventDetails labels={locationDetails.map(([label]) => label)} values={locationDetails.map(([, value]) => value)} /></Panel>
+        <Panel title="Recent Movement History">
           {references.length ? <ul className="sales-followups">{references.map((reference) => {
             const entries = recent.filter((item) => item.reference === reference)
             const [first] = entries
@@ -101,7 +102,7 @@ function WarehouseDetails({ warehouse, products, receipts, dispatches, movements
             </li>
           })}</ul> : <p className="records-caption">No movements recorded for this warehouse.</p>}
         </Panel>
-        <Panel title="Capacity health">
+        <Panel title="Capacity Health">
           <div className="store-occupancy"><div className="sales-target"><span>Pallet positions occupied</span><strong>{percent}%</strong></div>
             <progress aria-label="Pallet positions occupied" value={occupied} max={capacity} />
             <p className="records-caption">{capacity - occupied} pallet positions available</p>
@@ -110,9 +111,9 @@ function WarehouseDetails({ warehouse, products, receipts, dispatches, movements
       </div>
     </div>
     <div className="actions">
-      <AdminButton primary disabled={!receiving.length} onClick={() => onOpen('receive', receiving[0])}>Record receipt</AdminButton>
-      <a className="button secondary" href={link('fulfillment', 'dispatches')}>Open dispatch queue</a>
-      <AdminButton onClick={() => onOpen('schedule')}>Schedule count</AdminButton>
+      <AdminButton primary disabled={!receiving.length} onClick={() => onOpen('receive', receiving[0])}>Record Receipt</AdminButton>
+      <a className="button secondary" href={link('fulfillment', 'dispatches')}>Open Dispatch Queue</a>
+      <AdminButton onClick={() => onOpen('schedule')}>Schedule Count</AdminButton>
     </div>
   </>
 }
@@ -165,7 +166,7 @@ function Occupancy({ warehouse, zones }) {
 
 function MovementChart() {
   const points = [[140, 95], [180, 120], [130, 90], [205, 145], [160, 110], [245, 175], [180, 125]]
-  return <Panel title="Stock movement · last 7 days" note="Units · Receipts / issues">
+  return <Panel title="Stock Movement · Last 7 Days" note="Units · Receipts / issues">
     <ol className="sales-chart store-chart" aria-label="Daily receipts and issues, 19 to 25 October">
       {points.map(([receipt, issue], index) => <li key={index} aria-label={(19 + index) + ' October: ' + receipt + ' receipts, ' + issue + ' issues'}>
         <span className="store-chart-bar" style={{ height: receipt / 2.8 + '%' }} title={receipt + ' received'} />
@@ -186,16 +187,16 @@ function ProductPanels({ item, onUpdate }) {
         item.onHand + ' on hand · ' + item.reserved + ' reserved · ' + item.available + ' available',
       ]} />
     </Panel>
-    <Panel title="Update inventory record">
+    <Panel title="Update Inventory Record">
       <form key={item.id + item.reorder + item.bin} className="store-form" onSubmit={(event) => {
         event.preventDefault()
         onUpdate(item.id, Object.fromEntries(new FormData(event.currentTarget)))
       }}>
         <div className="user-field-pair sales-customer-fields">
-          <label className="setting-field">Reorder point *<input name="reorder" type="number" min="0" step="1" required defaultValue={item.reorder} /></label>
-          <label className="setting-field">Default bin *<select name="bin" defaultValue={item.bin} required>{location.bins.map((bin) => <option key={bin}>{bin}</option>)}</select></label>
+          <label className="setting-field">Reorder Point *<input name="reorder" type="number" min="0" step="1" required defaultValue={item.reorder} /></label>
+          <label className="setting-field">Default Bin *<select name="bin" defaultValue={item.bin} required>{location.bins.map((bin) => <option key={bin}>{bin}</option>)}</select></label>
         </div>
-        <div className="actions"><AdminButton primary type="submit">Update record</AdminButton><a className="button" href={link('movements', item.sku)}>View stock ledger</a></div>
+        <div className="actions"><AdminButton primary type="submit">Update Record</AdminButton><a className="button" href={link('movements', item.sku)}>View Stock Ledger</a></div>
       </form>
       <p className="sales-information">Record a stock movement to change physical quantities.</p>
     </Panel>
@@ -216,13 +217,13 @@ function MovementEditor({ products, draft, movementId, actor, onClose, onSave, o
     || storeLocations.find(({ name }) => name !== item.warehouse)
   const destinationWarehouse = type === 'Receipt' ? storeLocations.find(({ name }) => name === item.warehouse) : transferDestination
   const stockFits = Number(quantity) > 0 && Number(quantity) <= item.available
-  const warehouseField = (label) => <label className="setting-field">{label} warehouse *
+  const warehouseField = (label) => <label className="setting-field">{label} Warehouse *
     <select value={item.id} onChange={(event) => setProductId(event.target.value)}>
       {products.filter(({ sku }) => sku === item.sku).map(({ id, warehouse }) => <option key={id} value={id}>{warehouse} · {storeLocations.find(({ name }) => name === warehouse).id}</option>)}
     </select>
   </label>
 
-  return <AdminActionForm id="store-dialog-title" title="Record stock movement" description={movementId + ' · Store Manager · ' + actor}
+  return <AdminActionForm id="store-dialog-title" title="Record Stock Movement" description={movementId + ' · Store Manager · ' + actor}
     label={'Submit ' + type.toLowerCase()} note="* Required fields" onClose={onClose} onDraft={(form) => onDraft({ ...Object.fromEntries(new FormData(form)) })}
     onSubmit={(event) => {
       event.preventDefault()
@@ -232,7 +233,7 @@ function MovementEditor({ products, draft, movementId, actor, onClose, onSave, o
     <input type="hidden" name="type" value={type} />
     <div className="card actions sales-tabs" role="group" aria-label="Movement type">
       {['Transfer', 'Receipt', 'Issue', 'Adjustment'].map((name) => <button className="text-button" key={name} type="button" aria-pressed={type === name}
-        onClick={() => { setType(name); setError('') }}>{name}</button>)}
+        onClick={() => { setType(name); setError('') }}>{titleCase(name)}</button>)}
     </div>
     <div className="user-field-pair sales-customer-fields store-movement-fields">
       <label className="setting-field">Product / SKU *<select name="productId" value={item.id} onChange={(event) => setProductId(event.target.value)}>
@@ -243,18 +244,18 @@ function MovementEditor({ products, draft, movementId, actor, onClose, onSave, o
           step="1" value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
         {outbound && <small>Positive quantity. Maximum available is {item.available}.</small>}
       </label>
-      {hasSource && <>{warehouseField('Source')}<label className="setting-field">Source bin *
+      {hasSource && <>{warehouseField('Source')}<label className="setting-field">Source Bin *
         <select name="sourceBin" key={item.id} defaultValue={item.bin}>
           <option>{item.bin}</option>
         </select>
       </label></>}
-      {showDestination && <>{type === 'Receipt' ? warehouseField('Destination') : <label className="setting-field">Destination warehouse *
+      {showDestination && <>{type === 'Receipt' ? warehouseField('Destination') : <label className="setting-field">Destination Warehouse *
         <select name="destination" value={destinationWarehouse.name} required onChange={(event) => setDestination(event.target.value)}>
-          <option value="" disabled>Select a warehouse</option>
+          <option value="" disabled>Select a Warehouse</option>
           {storeLocations.filter(({ name }) => name !== item.warehouse).map(({ id, name }) => <option key={id} value={name}>{name} · {id}</option>)}
         </select>
       </label>}
-        <label className="setting-field">Destination bin *
+        <label className="setting-field">Destination Bin *
           <select key={type + destinationWarehouse.name} name="destinationBin" defaultValue={draft?.destinationBin || (type === 'Receipt' ? item.bin : destinationWarehouse.bins[0])} required>
             {destinationWarehouse.bins.map((bin) => <option key={bin}>{bin}</option>)}
           </select>
@@ -268,7 +269,7 @@ function MovementEditor({ products, draft, movementId, actor, onClose, onSave, o
     </div>}
     <div className="user-field-pair sales-customer-fields store-movement-fields">
       <label className="setting-field">{type === 'Adjustment' ? 'Count reference' : 'Reference'} *<input name="reference" defaultValue={draft?.reference} required /></label>
-      <label className="setting-field">Movement date *<input name="timestamp" type="datetime-local" defaultValue={draft?.timestamp || today() + 'T' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Kigali', hour: '2-digit', minute: '2-digit' }).format(new Date())} required /><small>Central Africa Time</small></label>
+      <label className="setting-field">Movement Date *<input name="timestamp" type="datetime-local" defaultValue={draft?.timestamp || today() + 'T' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Kigali', hour: '2-digit', minute: '2-digit' }).format(new Date())} required /><small>Central Africa Time</small></label>
     </div>
     <label className="setting-field store-movement-reason">Reason *<input name="reason" defaultValue={draft?.reason} required /><small>A reason and reference are required for the audit trail.</small></label>
     <div className="procurement-delivery-note"><strong>Fields adapt to movement type</strong><p>Transfers use a source and destination. Receipts use a destination. Issues use a source. Adjustments require a count reference and approval before posting.</p></div>
@@ -296,9 +297,9 @@ function ReceiptEditor({ receipts, initialId, drafts, receiptReference, stockAt,
   const partial = lines.some(({ quantity, remaining }) => quantity < remaining)
   const percentage = order ? Math.round(100 * (sum(lines, 'received') + sum(lines, 'quantity')) / sum(lines, 'ordered')) : 0
 
-  return <AdminActionForm id="store-dialog-title" title="Receive purchase order"
+  return <AdminActionForm id="store-dialog-title" title="Receive Purchase Order"
     description={order ? [order.id, order.supplier, receiptStatus(order) === 'Partially received' ? 'Partial delivery' : receiptStatus(order), order.warehouse].join(' · ') : 'Receiving & dispatch'}
-    label="Confirm receipt" note="* Required fields" onClose={onClose}
+    label="Confirm Receipt" note="* Required fields" onClose={onClose}
     onDraft={order ? (form) => onDraft(Object.fromEntries(new FormData(form))) : undefined}
     onSubmit={(event) => {
       event.preventDefault()
@@ -307,18 +308,18 @@ function ReceiptEditor({ receipts, initialId, drafts, receiptReference, stockAt,
     }}>
     <div key={receiptId} className="store-receipt-fields">
       <div className="store-receipt-heading store-movement-fields">
-        <label className="setting-field">PO reference *<select name="receiptId" value={receiptId} required onChange={(event) => {
+        <label className="setting-field">PO Reference *<select name="receiptId" value={receiptId} required onChange={(event) => {
           const id = event.target.value
           setReceiptId(id)
           setQuantities(openOrders.find((order) => order.id === id).lines.map((_, index) => drafts[id]?.['line' + index] ?? ''))
           setError('')
         }}>
-          {!order && <option value="">No open purchase orders</option>}
+          {!order && <option value="">No Open Purchase Orders</option>}
           {openOrders.map(({ id }) => <option key={id}>{id}</option>)}
         </select></label>
         {order && <>
-          <label className="setting-field">Receipt date *<input name="timestamp" type="datetime-local" defaultValue={draft?.timestamp || today() + 'T' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Kigali', hour: '2-digit', minute: '2-digit' }).format(new Date())} required /><small>Central Africa Time</small></label>
-          <label className="setting-field">Supplier delivery note *<input name="deliveryNote" defaultValue={draft?.deliveryNote} required /></label>
+          <label className="setting-field">Receipt Date *<input name="timestamp" type="datetime-local" defaultValue={draft?.timestamp || today() + 'T' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Kigali', hour: '2-digit', minute: '2-digit' }).format(new Date())} required /><small>Central Africa Time</small></label>
+          <label className="setting-field">Supplier Delivery Note *<input name="deliveryNote" defaultValue={draft?.deliveryNote} required /></label>
         </>}
       </div>
       {order && <>
@@ -329,12 +330,12 @@ function ReceiptEditor({ receipts, initialId, drafts, receiptReference, stockAt,
           rows={lines.map(({ sku, stock, ordered, received, remaining, unit }) => [sku, [sku + (stock ? ' · ' + stock.product : ''), ordered + ' ' + unit, received + ' ' + unit, remaining + ' ' + unit]])} /></div>
         <div className="user-field-pair sales-customer-fields store-movement-fields">
           {lines.map(({ sku, stock, remaining, unit }, index) => <Fragment key={sku}>
-            <label className="setting-field">Now received · {sku} *
+            <label className="setting-field">Now Received · {sku} *
               <input name={'line' + index} type="number" min="0" max={remaining} step="1" value={quantities[index]}
                 onChange={(event) => setQuantities((current) => current.map((value, position) => position === index ? event.target.value : value))} />
               <small>0–{remaining} {unit} allowed.</small>
             </label>
-            <label className="setting-field">Destination bin · {sku} *
+            <label className="setting-field">Destination Bin · {sku} *
               <select name={'bin' + index} defaultValue={draft?.['bin' + index] || stock?.bin} required>
                 {warehouse.bins.map((bin) => <option key={bin} value={bin}>{warehouse.name} · {bin}</option>)}
               </select>
@@ -368,9 +369,9 @@ function StoreEditor({ editor, products, onClose, onSave }) {
       setError(onSave(fields) ?? '')
     }}>
     {kind === 'schedule' && <div className="user-field-pair sales-customer-fields">
-      <label className="setting-field">Stock record *<select name="productId" required defaultValue=""><option value="" disabled>Select a product and warehouse</option>{productOptions}</select></label>
-      <label className="setting-field">Count date *<input name="date" type="date" min={today()} required /></label>
-      <label className="setting-field">Assigned user *<select name="actor"><option>{manager}</option><option>Olivier Niyigena</option><option>Jean Paul Niyonzima</option></select></label>
+      <label className="setting-field">Stock Record *<select name="productId" required defaultValue=""><option value="" disabled>Select a Product and Warehouse</option>{productOptions}</select></label>
+      <label className="setting-field">Count Date *<input name="date" type="date" min={today()} required /></label>
+      <label className="setting-field">Assigned User *<select name="actor"><option>{manager}</option><option>Olivier Niyigena</option><option>Jean Paul Niyonzima</option></select></label>
     </div>}
     {lines && <div className="user-field-pair sales-customer-fields">
       {lines.map((line, index) => {
@@ -381,7 +382,7 @@ function StoreEditor({ editor, products, onClose, onSave }) {
         </label>
       })}
     </div>}
-    {lines && kind !== 'pick' && <label className="setting-field">Notes / discrepancy reason<input name="reason" placeholder="Required for a partial receipt or dispatch" /></label>}
+    {lines && kind !== 'pick' && <label className="setting-field">Notes / Discrepancy Reason<input name="reason" placeholder="Required for a partial receipt or dispatch" /></label>}
     {error && <p className="user-form-error" role="alert">{error}</p>}
   </AdminActionForm>
 }
@@ -398,17 +399,17 @@ function CountDetail({ item, product, onSave }) {
           event.nativeEvent.submitter?.value === 'submit')
       }}>
         <div className="sales-invoice-dates sales-customer-fields">
-          <label className="setting-field">Expected quantity<input readOnly value={item.expected + ' ' + product.unit} /></label>
-          <label className="setting-field">Counted quantity<input type="number" min="0" step="1" required readOnly={!editable} value={counted} onChange={(event) => setCounted(event.target.value)} /></label>
+          <label className="setting-field">Expected Quantity<input readOnly value={item.expected + ' ' + product.unit} /></label>
+          <label className="setting-field">Counted Quantity<input type="number" min="0" step="1" required readOnly={!editable} value={counted} onChange={(event) => setCounted(event.target.value)} /></label>
           <label className="setting-field">Variance<input readOnly value={counted === '' ? '—' : signed(Number(counted) - item.expected) + ' ' + product.unit} /></label>
         </div>
-        <label className="setting-field">Variance reason<input name="reason" required={counted !== '' && Number(counted) !== item.expected} readOnly={!editable} defaultValue={item.reason} /></label>
-        {editable && <label className="setting-field">Attach evidence<input name="evidence" type="file" accept="image/*,.pdf" /></label>}
+        <label className="setting-field">Variance Reason<input name="reason" required={counted !== '' && Number(counted) !== item.expected} readOnly={!editable} defaultValue={item.reason} /></label>
+        {editable && <label className="setting-field">Attach Evidence<input name="evidence" type="file" accept="image/*,.pdf" /></label>}
         {item.evidence && <small>Evidence · {item.evidence.name}</small>}
-        {editable && <div className="actions"><AdminButton type="submit">Save draft</AdminButton><AdminButton type="submit" primary value="submit">Submit for approval</AdminButton></div>}
+        {editable && <div className="actions"><AdminButton type="submit">Save Draft</AdminButton><AdminButton type="submit" primary value="submit">Submit for Approval</AdminButton></div>}
       </form>
     </Panel></div>
-    <div><Panel title="Approval history"><EventDetails labels={['Assigned to', 'Count date', 'Current state', 'Review']} values={[item.actor, date(item.date), item.status, item.status === 'Approved' ? 'Posted adjustment' : 'Operations review']} /></Panel>
+    <div><Panel title="Approval History"><EventDetails labels={['Assigned to', 'Count date', 'Current state', 'Review']} values={[item.actor, date(item.date), item.status, item.status === 'Approved' ? 'Posted adjustment' : 'Operations review']} /></Panel>
       <p className="sales-information">Only approved adjustments change available stock.</p></div>
   </div>
 }
@@ -454,7 +455,7 @@ export default function StoreWorkspace() {
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
-  useEffect(() => { document.title = heading + ' | T-Kay Investment Ltd' }, [heading])
+  useEffect(() => { document.title = titleCase(heading) + ' | T-Kay Investment Ltd' }, [heading])
   useEffect(() => { if (editor && !dialog.current.open) dialog.current.showModal() }, [editor])
   useEffect(() => {
     if (productDetail && actionMode === 'update') document.querySelector('.store-form input[name="reorder"]')?.focus()
@@ -495,7 +496,8 @@ export default function StoreWorkspace() {
     if (fields.type === 'Adjustment' && quantity < -item.available) return 'The adjustment would reduce stock below reserved quantities.'
     const delta = fields.type === 'Issue' ? -quantity : quantity
     if (!pending) applyStock([{ id: item.id, quantity: delta }])
-    addMovements([{ sku: item.sku, type: fields.type, quantity: delta, date, time, sourceBin: fields.sourceBin, destinationBin: fields.destinationBin, status: pending ? 'Pending approval' : 'Posted',
+    addMovements([{
+      sku: item.sku, type: fields.type, quantity: delta, date, time, sourceBin: fields.sourceBin, destinationBin: fields.destinationBin, status: pending ? 'Pending approval' : 'Posted',
       reference: fields.reference, reason: fields.reason, source: fields.type === 'Receipt' ? 'Supplier' : item.warehouse,
       destination: fields.destination || (fields.type === 'Receipt' ? item.warehouse : fields.type === 'Issue' ? 'Dispatch' : 'Adjustment'),
     }])
@@ -576,7 +578,7 @@ export default function StoreWorkspace() {
   const countCells = (item) => {
     const product = productFor(item.productId)
     return [item.adjustment ? item.id + ' · ' + item.adjustment : item.id, product.sku + ' · ' + product.bin, item.expected + ' ' + product.unit,
-      item.counted == null ? '—' : item.counted + ' ' + product.unit, item.counted == null ? '—' : signed(item.counted - item.expected) + ' ' + product.unit, item.actor, item.status]
+    item.counted == null ? '—' : item.counted + ' ' + product.unit, item.counted == null ? '—' : signed(item.counted - item.expected) + ' ' + product.unit, item.actor, item.status]
   }
   const receiptCells = (item) => [item.id + ' · ' + item.supplier, sum(item.lines, 'ordered'), sum(item.lines, 'received'), sum(item.lines, 'ordered') - sum(item.lines, 'received'), date(item.date) + (item.time ? ' · ' + item.time : ''), receiptStatus(item)]
   const dispatchCells = (item) => [item.id + ' · ' + item.customer, sum(item.lines, 'ordered'), sum(item.lines, 'picked') + ' / ' + sum(item.lines, 'ordered'), sum(item.lines, 'dispatched'), date(item.date), dispatchStatus(item)]
@@ -591,8 +593,8 @@ export default function StoreWorkspace() {
   const register = registers[view === 'fulfillment' ? tab || 'receipts' : view]
   const valuesFor = (item, key) => view === 'counts' && key === 'warehouse' ? [productFor(item.productId).warehouse]
     : view === 'inventory' && key === 'status' ? [stockStatus(item)]
-    : view === 'movements' && key === 'warehouse' ? [item.source, item.destination].filter((name) => storeLocations.some((location) => location.name === name))
-    : [item[key]]
+      : view === 'movements' && key === 'warehouse' ? [item.source, item.destination].filter((name) => storeLocations.some((location) => location.name === name))
+        : [item[key]]
   const rows = register?.items.filter((item) =>
     (!register.tabField || !tab || item[register.tabField] === tab)
     && (!id || view !== 'movements' || movementDetail || item.sku === id)
@@ -616,12 +618,12 @@ export default function StoreWorkspace() {
   const selectedCount = countDetail || counts.find(({ status }) => status === 'Draft') || counts[0]
   const receiptMenu = (item) => <WorkspaceActions id={item.id} label={item.id}>
     <a href={link('fulfillment', item.id)}>View</a>
-    {receiptStatus(item) !== 'Received' && <button type="button" onClick={() => open('receive', item)}>Record receipt</button>}
+    {receiptStatus(item) !== 'Received' && <button type="button" onClick={() => open('receive', item)}>Record Receipt</button>}
   </WorkspaceActions>
   const dispatchMenu = (item) => <WorkspaceActions id={item.id} label={item.id}>
     <a href={link('fulfillment', item.id)}>View</a>
-    {item.lines.some((line) => line.picked < line.ordered) && <button type="button" onClick={() => open('pick', item)}>Update pick</button>}
-    {item.lines.some((line) => line.dispatched < line.picked) && <button type="button" onClick={() => open('dispatch', item)}>Record dispatch</button>}
+    {item.lines.some((line) => line.picked < line.ordered) && <button type="button" onClick={() => open('pick', item)}>Update Pick</button>}
+    {item.lines.some((line) => line.dispatched < line.picked) && <button type="button" onClick={() => open('dispatch', item)}>Record Dispatch</button>}
   </WorkspaceActions>
   const action = view === 'fulfillment' ? ['receive', 'Receive purchase order'] : view === 'counts' ? ['schedule', 'Schedule cycle count']
     : view === 'movements' ? ['movement', 'Record stock movement'] : null
@@ -656,14 +658,14 @@ export default function StoreWorkspace() {
       <Brand href={import.meta.env.BASE_URL} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
       <div className="admin-workspace-label"><small>Current workspace</small><strong>Store Manager</strong></div>
       <nav className="admin-nav" aria-label="Store Manager workspace"><small>Workspace</small>
-        {sections.map(([key, label, icon]) => <a key={key} href={link(key)} aria-current={view === key ? 'page' : undefined}><Icon name={icon} />{label}</a>)}
+        {sections.map(([key, label, icon]) => <a key={key} href={link(key)} aria-current={view === key ? 'page' : undefined}><Icon name={icon} />{titleCase(label)}</a>)}
       </nav>
       <div className="admin-sidebar-end"><a className="workspace-profile-link" href={link('settings')} aria-current={view === 'settings' ? 'page' : undefined}>Profile &amp; Settings</a><WorkspaceLogout />
         <div className="admin-support"><strong>Need assistance?</strong><p>Contact the ERP support desk for help.</p></div>
       </div>
     </aside>
     <div className="sales-main">
-      <header className="sales-header admin-top"><div><small>Store Manager / {title}</small><h1>{heading}</h1></div>
+      <header className="sales-header admin-top"><div><small>Store Manager / {titleCase(title)}</small><h1>{titleCase(heading)}</h1></div>
         <div className="actions"><StoreSearch entries={searchEntries} route={route} />
           <AdminButton icon="bell" aria-label={'Notifications · ' + notifications.length + ' alerts'} title="Notifications" aria-haspopup="dialog"
             onClick={() => notificationsDialog.current.showModal()} />
@@ -673,35 +675,35 @@ export default function StoreWorkspace() {
         {view === 'settings' && <AccountSettings identity={identity} profile={profile} onSave={setProfile} />}
         {view !== 'settings' && <div className="admin-heading sales-intro">
           <div>{warehouseDetail ? <><p>{warehouseDetail.id} · {warehouseDetail.location} · Manager {warehouseDetail.manager}</p>
-            <a className="text-button" href={link('warehouses')}>Back to warehouses</a></> : detail ? <a className="text-button" href={link(view)}>Back to {title.toLowerCase()}</a> : <><p>{description}</p><small>T-Kay Investment Ltd · Rwanda · Sample snapshot, 25 Oct 2026 · Currency RWF</small></>}</div>
-          {(view === 'inventory' || warehouseDetail) && <a className="button primary" href={link('movements')}><Icon name="userAdd" />Record movement</a>}
-          {action && <AdminButton primary icon="userAdd" onClick={() => open(action[0])}>{action[1]}</AdminButton>}
+            <a className="text-button" href={link('warehouses')}>Back to Warehouses</a></> : detail ? <a className="text-button" href={link(view)}>Back to {titleCase(title)}</a> : <><p>{description}</p><small>T-Kay Investment Ltd · Rwanda · Sample snapshot, 25 Oct 2026 · Currency RWF</small></>}</div>
+          {(view === 'inventory' || warehouseDetail) && <a className="button primary" href={link('movements')}><Icon name="userAdd" />Record Movement</a>}
+          {action && <AdminButton primary icon="userAdd" onClick={() => open(action[0])}>{titleCase(action[1])}</AdminButton>}
         </div>}
         {notice && <p className="settings-notice sales-notice" role="status">{notice}</p>}
-        {!detail && modules[view] && <div className="admin-metrics">{modules[view].map(([name, value, note]) => <div className="card admin-metric" key={name}><div>{name}</div><strong>{value}</strong><small>{note}</small></div>)}</div>}
+        {!detail && modules[view] && <div className="admin-metrics">{modules[view].map(([name, value, note]) => <div className="card admin-metric" key={name}><div>{titleCase(name)}</div><strong>{value}</strong><small>{note}</small></div>)}</div>}
         {view === 'overview' && <>
           <div className="sales-dashboard-grid">
-            <div><MovementChart /><Panel title="Dispatch queue"><Table label="Dispatch queue" headers={['Order', 'Customer', 'Delivery', 'Pick status']}
+            <div><MovementChart /><Panel title="Dispatch Queue"><Table label="Dispatch queue" headers={['Order', 'Customer', 'Delivery', 'Pick status']}
               rows={dispatches.map((item) => [item.id, [<a className="sales-record-link" href={link('fulfillment', item.id)}>{item.id}</a>, item.customer, date(item.date), dispatchStatus(item)]])} /></Panel></div>
             <div>
-              <Panel title="Warehouse occupancy">{storeLocations.map((warehouse) => <Occupancy key={warehouse.id} warehouse={warehouse} />)}</Panel>
-              <Panel title="Discrepancies & low stock"><ul className="sales-stock">
+              <Panel title="Warehouse Occupancy">{storeLocations.map((warehouse) => <Occupancy key={warehouse.id} warehouse={warehouse} />)}</Panel>
+              <Panel title="Discrepancies & Low Stock"><ul className="sales-stock">
                 {counts.filter(({ status, adjustment }) => status === 'Draft' && adjustment).map((item) => <li className="procurement-delivery-note" key={item.id}><a className="sales-record-link" href={link('counts', item.id)}><strong>{item.adjustment} · {signed(item.counted - item.expected)} variance</strong></a><p>{item.reason}</p></li>)}
                 {products.filter((item) => stockStatus(item) !== 'In stock').map((item) => <li className="procurement-delivery-note" key={item.id}><a className="sales-record-link" href={link('inventory', item.id)}><strong>{item.sku} · {item.available} available</strong></a><p>{stockStatus(item)} · Reorder at {item.reorder}</p></li>)}
               </ul></Panel>
-              <Panel title="Cycle-count tasks"><ul className="sales-followups">{counts.filter(({ status }) => ['Draft', 'Scheduled'].includes(status)).map((item) => <li key={item.id}>
+              <Panel title="Cycle-Count Tasks"><ul className="sales-followups">{counts.filter(({ status }) => ['Draft', 'Scheduled'].includes(status)).map((item) => <li key={item.id}>
                 <a className="text-button" href={link('counts', item.id)}>{item.id} · {productFor(item.productId).category}</a><p>{date(item.date)} · Bin {productFor(item.productId).bin} · {item.actor}</p>
               </li>)}</ul></Panel>
             </div>
           </div>
-          {receipts.some((item) => receiptStatus(item) !== 'Received') && <div className="sales-information"><strong>Expected purchase receipts</strong><p><a className="sales-record-link" href={link('fulfillment')}>Review the receiving queue</a> and post only the quantities physically received.</p></div>}
+          {receipts.some((item) => receiptStatus(item) !== 'Received') && <div className="sales-information"><strong>Expected purchase receipts</strong><p><a className="sales-record-link" href={link('fulfillment')}>Review the Receiving Queue</a> and post only the quantities physically received.</p></div>}
         </>}
         {register && !detail && <>
           {(register.tabs || view === 'fulfillment') && <div className="card actions sales-tabs" aria-label="Filter records">
             {(view === 'fulfillment' ? [['receipts', 'Purchase receipts', receipts.length], ['dispatches', 'Sales dispatches', dispatches.length]]
               : [['', 'All records', register.items.length], ...register.tabs.map((value) => [value, value, register.items.filter((item) => item[register.tabField] === value).length])])
               .map(([value, label, count]) => <button type="button" className="user-name" key={value} aria-pressed={(tab || (view === 'fulfillment' ? 'receipts' : '')) === value}
-                onClick={() => { setTab(value); setFilters({}); setPage(1) }}>{label} ({count})</button>)}
+                onClick={() => { setTab(value); setFilters({}); setPage(1) }}>{titleCase(label)} ({count})</button>)}
           </div>}
           <div className="admin-filters sales-filters">
             <Search label={register.search} value={query} onChange={(value) => { setQuery(value); setPage(1) }} />
@@ -711,14 +713,14 @@ export default function StoreWorkspace() {
             <AdminButton icon="download" onClick={() => downloadCsv('t-kay-store-' + view + '.csv', register.headers, rows.map(register.cells))}>Export</AdminButton>
           </div>
           <div className="card sales-panel sales-directory">
-            {view === 'fulfillment' && <h2 className="store-register-title">{tab === 'dispatches' ? 'Sales dispatch queue' : 'Purchase receipt queue'}</h2>}
+            {view === 'fulfillment' && <h2 className="store-register-title">{tab === 'dispatches' ? 'Sales Dispatch Queue' : 'Purchase Receipt Queue'}</h2>}
             <Table label={title} headers={hasActions ? [...register.headers, 'Actions'] : register.headers} rows={visibleRows.map((item) => {
               const [label, ...cells] = register.cells(item)
               if (view === 'inventory') cells[cells.length - 1] = <span data-stock-status={stockStatus(item)}>{stockStatus(item)}</span>
-              return [item.id, [<a className="sales-record-link" href={link(view, item.id)}>{label}</a>, ...cells,
-                ...(view === 'inventory' ? [<WorkspaceActions id={item.id} label={item.sku}><a href={link(view, item.id)}>View</a><a href={link(view, item.id) + '/update'}>Update record</a></WorkspaceActions>]
-                  : view === 'counts' ? [<WorkspaceActions id={item.id} label={item.id}><a href={link(view, item.id)}>{['Scheduled', 'Draft'].includes(item.status) ? 'Open count' : 'View history'}</a></WorkspaceActions>]
-                    : view === 'fulfillment' ? [tab === 'dispatches' ? dispatchMenu(item) : receiptMenu(item)] : []),
+              return [item.id, [<a className="sales-record-link" href={link(view, item.id)}>{titleCase(label)}</a>, ...cells,
+              ...(view === 'inventory' ? [<WorkspaceActions id={item.id} label={item.sku}><a href={link(view, item.id)}>View</a><a href={link(view, item.id) + '/update'}>Update Record</a></WorkspaceActions>]
+                : view === 'counts' ? [<WorkspaceActions id={item.id} label={item.id}><a href={link(view, item.id)}>{['Scheduled', 'Draft'].includes(item.status) ? 'Open Count' : 'View History'}</a></WorkspaceActions>]
+                  : view === 'fulfillment' ? [tab === 'dispatches' ? dispatchMenu(item) : receiptMenu(item)] : []),
               ]]
             })} />
             <div className="admin-pagination"><small>Showing {visibleRows.length} of {rows.length} records · 25 per page</small><div className="actions">
@@ -739,15 +741,15 @@ export default function StoreWorkspace() {
         </>}
         {view === 'counts' && <CountDetail key={selectedCount.id + selectedCount.status} item={selectedCount} product={productFor(selectedCount.productId)} onSave={saveCount} />}
         {fulfillmentItem && <div className="sales-overview-bottom">
-          <Panel title={receiptDetail ? 'Purchase receipt' : 'Sales dispatch'} note={fulfillmentItem.warehouse}>
+          <Panel title={receiptDetail ? 'Purchase Receipt' : 'Sales Dispatch'} note={fulfillmentItem.warehouse}>
             <Table label="Order quantities" headers={receiptDetail ? ['SKU', 'Ordered', 'Received', 'Remaining'] : ['SKU', 'Ordered', 'Picked', 'Dispatched']}
               rows={fulfillmentItem.lines.map((line) => [line.sku, receiptDetail ? [line.sku, line.ordered, line.received, line.ordered - line.received] : [line.sku, line.ordered, line.picked, line.dispatched]])} />
             <div className="actions procurement-order-fields">{receiptDetail
-              ? receiptStatus(receiptDetail) !== 'Received' && <AdminButton primary onClick={() => open('receive', receiptDetail)}>Record receipt</AdminButton>
-              : <>{dispatchDetail.lines.some((line) => line.picked < line.ordered) && <AdminButton onClick={() => open('pick', dispatchDetail)}>Update pick</AdminButton>}
-                {dispatchDetail.lines.some((line) => line.dispatched < line.picked) && <AdminButton primary onClick={() => open('dispatch', dispatchDetail)}>Record dispatch</AdminButton>}</>}</div>
+              ? receiptStatus(receiptDetail) !== 'Received' && <AdminButton primary onClick={() => open('receive', receiptDetail)}>Record Receipt</AdminButton>
+              : <>{dispatchDetail.lines.some((line) => line.picked < line.ordered) && <AdminButton onClick={() => open('pick', dispatchDetail)}>Update Pick</AdminButton>}
+                {dispatchDetail.lines.some((line) => line.dispatched < line.picked) && <AdminButton primary onClick={() => open('dispatch', dispatchDetail)}>Record Dispatch</AdminButton>}</>}</div>
           </Panel>
-          <Panel title="Warehouse coordination"><EventDetails labels={['Account', 'Expected', 'Warehouse', 'State', 'Notes']}
+          <Panel title="Warehouse Coordination"><EventDetails labels={['Account', 'Expected', 'Warehouse', 'State', 'Notes']}
             values={[fulfillmentItem.customer ?? fulfillmentItem.supplier, date(fulfillmentItem.date), fulfillmentItem.warehouse, receiptDetail ? receiptStatus(receiptDetail) : dispatchStatus(dispatchDetail), fulfillmentItem.reason || '—']} /></Panel>
         </div>}
         {view === 'fulfillment' && !fulfillmentItem && <p className="procurement-delivery-note"><strong>Discrepancies require a note</strong><br />Record actual quantities. Unreceived quantities stay open, and only picked stock can be dispatched.</p>}
@@ -762,12 +764,12 @@ export default function StoreWorkspace() {
           setNotice('Movement draft saved for this session.')
           dialog.current.close()
         }} /> : editor?.kind === 'receive' ? <ReceiptEditor receipts={warehouseDetail ? receipts.filter((item) => item.warehouse === warehouseDetail.name) : receipts} initialId={editor.item?.id} drafts={receiptDrafts}
-        receiptReference={'GRN-RW-' + String(counters.current.receipt).padStart(4, '0')} stockAt={stockAt}
-        onClose={() => dialog.current.close()} onSave={saveEditor} onDraft={(fields) => {
-          setReceiptDrafts((current) => ({ ...current, [fields.receiptId]: fields }))
-          setNotice('Receipt draft saved for this session.')
-          dialog.current.close()
-        }} /> : editor && <StoreEditor editor={editor} products={warehouseDetail ? products.filter((item) => item.warehouse === warehouseDetail.name) : products} onClose={() => dialog.current.close()} onSave={saveEditor} />}
+          receiptReference={'GRN-RW-' + String(counters.current.receipt).padStart(4, '0')} stockAt={stockAt}
+          onClose={() => dialog.current.close()} onSave={saveEditor} onDraft={(fields) => {
+            setReceiptDrafts((current) => ({ ...current, [fields.receiptId]: fields }))
+            setNotice('Receipt draft saved for this session.')
+            dialog.current.close()
+          }} /> : editor && <StoreEditor editor={editor} products={warehouseDetail ? products.filter((item) => item.warehouse === warehouseDetail.name) : products} onClose={() => dialog.current.close()} onSave={saveEditor} />}
     </dialog>
     <dialog ref={notificationsDialog} className="admin-action-dialog compact" aria-labelledby="store-notifications-title">
       <header className="user-editor-header"><h2 id="store-notifications-title">Notifications</h2>
@@ -776,7 +778,7 @@ export default function StoreWorkspace() {
       <div className="user-editor-body">
         {notifications.length ? <ul className="sales-followups store-notifications">
           {notifications.map(({ label, context, url }) => <li key={url}>
-            <a className="text-button" href={url} onClick={() => notificationsDialog.current.close()}>{label}</a><p>{context}</p>
+            <a className="text-button" href={url} onClick={() => notificationsDialog.current.close()}>{titleCase(label)}</a><p>{context}</p>
           </li>)}
         </ul> : <p className="records-caption">No current warehouse alerts.</p>}
       </div>

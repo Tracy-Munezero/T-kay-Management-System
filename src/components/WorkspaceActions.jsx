@@ -6,7 +6,7 @@ export default function WorkspaceActions({ id, label, children }) {
   const menuId = 'sales-actions-' + id
   return (
     <>
-      <AdminButton icon="more" title="More actions" aria-label={'Actions for ' + label}
+      <AdminButton icon="more" title="More Actions" aria-label={'Actions for ' + label}
         popoverTarget={menuId} onClick={(event) => {
           const bounds = event.currentTarget.getBoundingClientRect()
           menu.current.style.right = Math.max(8, window.innerWidth - bounds.right) + 'px'

@@ -7,7 +7,7 @@ export default function AdminAccountPage() {
   const [profile, setProfile] = useState({ firstName: 'Demo', lastName: 'Administrator' })
   const [modal, setModal] = useState(null)
   return (
-    <RecordsPage title="Account settings" active="Profile & Settings" description="System Administrator · Platform Administration"
+    <RecordsPage title="Account Settings" active="Profile & Settings" description="System Administrator · Platform Administration"
       modal={modal} setModal={setModal}>
       <AccountSettings identity={identity} profile={profile} onSave={setProfile} />
     </RecordsPage>

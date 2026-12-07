@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import Icon from './Icon.jsx'
 
 export const navigation = [
@@ -7,6 +8,7 @@ export const navigation = [
   ['Partnership', '#partnership'],
 ]
 
+export const financeUrl = import.meta.env.BASE_URL + 'finance'
 export const executiveUrl = import.meta.env.BASE_URL + 'executive'
 export const storeUrl = import.meta.env.BASE_URL + 'store'
 export const procurementUrl = import.meta.env.BASE_URL + 'procurement'
@@ -42,11 +44,11 @@ export default function PageHeader() {
       <div className="container header-layout">
         <Brand />
         <nav aria-label="Main navigation">
-          {navigation.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          {navigation.map(([label, href]) => <a key={href} href={href}>{titleCase(label)}</a>)}
         </nav>
         <div className="actions">
-          <a className="button secondary" href={signInUrl}>Sign in</a>
-          <a className="button primary" href={signUpUrl}><Icon name="arrow" />Get started</a>
+          <a className="button secondary" href={signInUrl}>Sign In</a>
+          <a className="button primary" href={signUpUrl}><Icon name="arrow" />Get Started</a>
         </div>
       </div>
     </header>

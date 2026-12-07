@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import { privacyUrl, termsUrl } from './LegalPage.jsx'
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
@@ -37,7 +38,7 @@ export default function SignUpPage() {
   const dialog = useRef(null)
 
   useEffect(() => {
-    document.title = 'Request an account | T-Kay Investment Ltd'
+    document.title = 'Request an Account | T-Kay Investment Ltd'
   }, [])
 
   function openHelp(title) {
@@ -76,7 +77,7 @@ export default function SignUpPage() {
         <Brand href={import.meta.env.BASE_URL} name="T-Kay Integrated" subtitle="Business Platform · AUCA" />
         <div className="signup-intro">
           <span>Your team. Connected.</span>
-          <h2>A better way to work together.</h2>
+          <h2>A Better Way to Work Together.</h2>
           <p>Join the T-Kay workspace and bring your daily tasks, documents and decisions together.</p>
           <ol>
             {steps.map(([icon, title, description]) => (
@@ -96,11 +97,11 @@ export default function SignUpPage() {
       <div className="signin-workspace signup-workspace">
         <header className="signin-top">
           <span><Icon name="shield" /> T-Kay staff workspace</span>
-          <span>Already have an account? <a className="text-button" href={signInUrl}>Sign in</a></span>
+          <span>Already have an account? <a className="text-button" href={signInUrl}>Sign In</a></span>
         </header>
         <section className="card signin-card signup-card" aria-labelledby="signup-title">
           <span className="signup-kicker">Staff account request</span>
-          <h1 id="signup-title">Create your T-Kay account</h1>
+          <h1 id="signup-title">Create Your T-Kay Account</h1>
           <p>Request access to your team’s business workspace. Your account will be available after administrator approval.</p>
           <form onSubmit={handleSubmit} onChange={() => setNotice('')}>
             <div className="signin-field">
@@ -119,27 +120,27 @@ export default function SignUpPage() {
             </div>
             <div className="signup-consent">
               <input type="checkbox" id="signup-consent" required />
-              <div><label htmlFor="signup-consent">I agree to the </label><a className="text-button" href={termsUrl} target="_blank" rel="noopener">Terms of use</a> and <a className="text-button" href={privacyUrl} target="_blank" rel="noopener">Privacy policy</a> for the T-Kay Integrated Business Management Platform.</div>
+              <div><label htmlFor="signup-consent">I agree to the </label><a className="text-button" href={termsUrl} target="_blank" rel="noopener">Terms of Use</a> and <a className="text-button" href={privacyUrl} target="_blank" rel="noopener">Privacy Policy</a> for the T-Kay Integrated Business Management Platform.</div>
             </div>
             <div className="signup-submit">
-              <button className="button signin-submit" type="submit">Create account · Request access <Icon name="arrow" /></button>
+              <button className="button signin-submit" type="submit">Create Account · Request Access <Icon name="arrow" /></button>
               <p>Submitting a request does not grant immediate access.</p>
               <div role="status">{notice && <p className="signin-notice">{notice}</p>}</div>
             </div>
           </form>
-          <p className="signup-return">Already have an approved account? <a className="text-button" href={signInUrl}>Sign in</a></p>
+          <p className="signup-return">Already have an approved account? <a className="text-button" href={signInUrl}>Sign In</a></p>
         </section>
         <footer className="signup-footer">
           <span>© 2026 T-Kay Investment Ltd</span>
           <div>
-            <a className="text-button" href={privacyUrl} target="_blank" rel="noopener">Privacy policy</a>
-            <button type="button" className="text-button" onClick={() => openHelp('ERP support desk')}>ERP support desk</button>
+            <a className="text-button" href={privacyUrl} target="_blank" rel="noopener">Privacy Policy</a>
+            <button type="button" className="text-button" onClick={() => openHelp('ERP support desk')}>ERP Support Desk</button>
           </div>
         </footer>
       </div>
 
       <dialog ref={dialog} aria-labelledby="signup-dialog-title">
-        <h2 id="signup-dialog-title">{topic}</h2>
+        <h2 id="signup-dialog-title">{titleCase(topic)}</h2>
         <p>{help[topic]}</p>
         <form method="dialog"><button className="button primary" autoFocus>Close</button></form>
       </dialog>

@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useRef, useState } from 'react'
 import { AdminButton } from '../components/AdminShell.jsx'
@@ -26,7 +27,7 @@ function Status({ value }) {
 }
 
 function Panel({ title, caption, children }) {
-  return <section className="card admin-directory" aria-label={title}><h2>{title}</h2><p className="records-caption">{caption}</p>{children}</section>
+  return <section className="card admin-directory" aria-label={title}><h2>{titleCase(title)}</h2><p className="records-caption">{caption}</p>{children}</section>
 }
 
 function WorkflowEditor({ mode, workflow, onSave, onClose }) {
@@ -58,23 +59,23 @@ function WorkflowEditor({ mode, workflow, onSave, onClose }) {
 
   return (
     <AdminActionForm id="records-dialog-title" title={mode} description="Define when approval starts, who decides and how delays escalate."
-      label={mode === 'Edit workflow' ? 'Save workflow' : mode} icon="analytics" onSubmit={submit} onClose={onClose} note="Required fields are marked with *.">
+      label={mode === 'Edit workflow' ? 'Save Workflow' : mode} icon="analytics" onSubmit={submit} onClose={onClose} note="Required fields are marked with *.">
       <div className="admin-action-fields">
-        <h3>Workflow basics</h3>
-        <label className="setting-field">Workflow name *<input name="name" required placeholder="e.g. High-value supplier contract" defaultValue={mode === 'Duplicate workflow' ? source.name + ' copy' : source?.name} /></label>
+        <h3>Workflow Basics</h3>
+        <label className="setting-field">Workflow Name *<input name="name" required placeholder="e.g. High-value supplier contract" defaultValue={mode === 'Duplicate workflow' ? source.name + ' copy' : source?.name} /></label>
         <div className="user-field-pair">
           <label className="setting-field">Module *<select name="module" defaultValue={source?.module ?? 'Procurement'}>{workflowModules.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label className="setting-field">Trigger *<select name="trigger" defaultValue={source?.trigger ?? defaultTrigger}>{triggerOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
-          <label className="setting-field">Approval threshold<input name="threshold" placeholder="RWF 5,000,000" defaultValue={source?.threshold} /></label>
-          <label className="setting-field">Threshold basis<select name="thresholdBasis" defaultValue={source?.thresholdBasis ?? 'Total record value'}><option>Total record value</option><option>Line item value</option><option>Variance value</option></select></label>
+          <label className="setting-field">Approval Threshold<input name="threshold" placeholder="RWF 5,000,000" defaultValue={source?.threshold} /></label>
+          <label className="setting-field">Threshold Basis<select name="thresholdBasis" defaultValue={source?.thresholdBasis ?? 'Total record value'}><option value="Total record value">Total Record Value</option><option value="Line item value">Line Item Value</option><option value="Variance value">Variance Value</option></select></label>
         </div>
         <small>Leave the threshold blank to apply to all values.</small>
       </div>
       <div className="admin-action-fields">
-        <div className="admin-directory-heading"><h3>Approver sequence</h3><AdminButton icon="userAdd" onClick={() => {
+        <div className="admin-directory-heading"><h3>Approver Sequence</h3><AdminButton icon="userAdd" onClick={() => {
           const id = nextStep.current++
           setApprovers((current) => [...current, { id, name: '' }])
-        }}>Add approver</AdminButton></div>
+        }}>Add Approver</AdminButton></div>
         {approvers.map(({ id, name }, index) => (
           <div className="workflow-editor-step" key={id}>
             <span className="admin-language">{index + 1}</span>
@@ -94,8 +95,8 @@ function WorkflowEditor({ mode, workflow, onSave, onClose }) {
       <div className="admin-action-fields">
         <h3>Escalation</h3>
         <div className="user-field-pair">
-          <label className="setting-field">Escalate after<select name="escalation" defaultValue={source?.escalation ?? '12 business hours'}><option>8 business hours</option><option>12 business hours</option><option>24 business hours</option></select></label>
-          <label className="setting-field">Escalate to<select name="fallback" defaultValue={source?.fallback === '—' ? '' : source?.fallback ?? 'Deputy CFO'}><option value="">No fallback</option><option>Deputy CFO</option><option>Operations Manager</option><option>System Administrator</option></select></label>
+          <label className="setting-field">Escalate After<select name="escalation" defaultValue={source?.escalation ?? '12 business hours'}><option value="8 business hours">8 Business Hours</option><option value="12 business hours">12 Business Hours</option><option value="24 business hours">24 Business Hours</option></select></label>
+          <label className="setting-field">Escalate to<select name="fallback" defaultValue={source?.fallback === '—' ? '' : source?.fallback ?? 'Deputy CFO'}><option value="">No Fallback</option><option>Deputy CFO</option><option>Operations Manager</option><option>System Administrator</option></select></label>
         </div>
         <label className="setting-switch-row"><span><strong>Notify current and next approver before escalation</strong><small>Reminder scheduled for two hours before the deadline.</small></span><input type="checkbox" role="switch" name="notify" defaultChecked={source?.notify ?? true} /></label>
         <label className="setting-field">Status<select name="status" defaultValue={mode === 'Edit workflow' ? source.status : 'Draft'}>{workflowStatuses.map((value) => <option key={value}>{value}</option>)}</select></label>
@@ -134,10 +135,10 @@ export function WorkflowsPage() {
   const counts = workflowStatuses.map((value) => workflows.filter((item) => item.status === value).length)
 
   return (
-    <RecordsPage title="Workflow & approval administration" active="Workflows & Approvals"
+    <RecordsPage title="Workflow & Approval Administration" active="Workflows & Approvals"
       description="Manage business approvals, thresholds and escalation paths."
       query={query} setQuery={setQuery} searchLabel="Search workflows" modal={modal} setModal={setModal}
-      actions={<AdminButton primary icon="userAdd" onClick={() => openEditor('Create workflow')}>Create workflow</AdminButton>}>
+      actions={<AdminButton primary icon="userAdd" onClick={() => openEditor('Create workflow')}>Create Workflow</AdminButton>}>
       <Metrics items={[
         ['Active workflows', counts[0], 'In the demo directory', 'analytics', 'teal'],
         ['Pending approvals', '42', '6 overdue · Sample', 'activity', 'Locked'],
@@ -145,7 +146,7 @@ export function WorkflowsPage() {
         ['Escalations', '9', 'Last 30 days · Sample', 'arrow', 'Suspended'],
       ]} />
       <div className="operations-split">
-        <Panel title="Workflow directory" caption={counts.map((count, index) => count + ' ' + workflowStatuses[index].toLowerCase()).join(' · ')}>
+        <Panel title="Workflow Directory" caption={counts.map((count, index) => count + ' ' + workflowStatuses[index].toLowerCase()).join(' · ')}>
           <div className="admin-filters">
             <Search label="Find workflow" value={query} onChange={setQuery} />
             <Select label="Module" empty="All modules" values={workflowModules} value={module} onChange={setModule} />
@@ -156,21 +157,21 @@ export function WorkflowsPage() {
             item.module, item.trigger, item.approvers.length, item.approvers.join(' → '), <Status value={item.status} />,
           ]])} />
         </Panel>
-        <Panel title={selected?.name ?? 'Workflow details'} caption={selected ? selected.id + ' · ' + selected.status : 'Select a workflow to review its steps.'}>
+        <Panel title={selected?.name ?? 'Workflow Details'} caption={selected ? selected.id + ' · ' + selected.status : 'Select a workflow to review its steps.'}>
           {selected && (
             <>
               <div className="operations-trigger"><Icon name="activity" /><div><strong>Trigger</strong><p>{selected.trigger}{selected.threshold && ' · ' + selected.thresholdBasis + ': ' + selected.threshold}</p></div></div>
-              <h3 className="operations-label">Approver sequence</h3>
+              <h3 className="operations-label">Approver Sequence</h3>
               <ol className="workflow-sequence">
                 {selected.approvers.map((name, index) => <li key={index}><span aria-hidden="true">{index + 1}</span>{name}</li>)}
               </ol>
               <EventDetails labels={['Escalation', 'Fallback approver', 'Escalation reminder', 'Last updated']} values={[selected.escalation || '—', selected.fallback || '—', (selected.notify ?? true) ? 'Enabled' : 'Disabled', selected.updated]} />
-              <div className="actions"><AdminButton onClick={() => openEditor('Duplicate workflow')}>Duplicate</AdminButton><AdminButton primary onClick={() => openEditor('Edit workflow')}>Edit workflow</AdminButton></div>
+              <div className="actions"><AdminButton onClick={() => openEditor('Duplicate workflow')}>Duplicate</AdminButton><AdminButton primary onClick={() => openEditor('Edit workflow')}>Edit Workflow</AdminButton></div>
             </>
           )}
         </Panel>
       </div>
-      <Panel title="Approval thresholds & escalation rules" caption="Sample rules for financial workflows">
+      <Panel title="Approval Thresholds & Escalation Rules" caption="Sample rules for financial workflows">
         <dl className="role-metadata">
           {[['Purchase orders', 'RWF 5,000,000'], ['Expenses', 'RWF 100,000'], ['Inventory variance', 'RWF 500,000'], ['Default escalation', '12 business hours']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
@@ -203,13 +204,13 @@ function IncidentHistory({ onClose }) {
   return (
     <div className="admin-action-form">
       <header className="user-editor-header">
-        <div><h2 id="records-dialog-title">Incident history</h2><p>Review sample service disruptions and how they were resolved.</p></div>
+        <div><h2 id="records-dialog-title">Incident History</h2><p>Review sample service disruptions and how they were resolved.</p></div>
         <AdminButton aria-label="Close incident history" onClick={onClose}>✕</AdminButton>
       </header>
       <div className="user-editor-body">
         <div className="admin-filters incident-history-filters">
           <Search label="Search incidents or services" value={query} onChange={setQuery} />
-          <Select label="Incident status" empty="All statuses" values={['Degraded', 'Resolved']} value={status} onChange={setStatus} />
+          <Select label="Incident Status" empty="All statuses" values={['Degraded', 'Resolved']} value={status} onChange={setStatus} />
         </div>
         {matches.length ? (
           <ul className="records-request-list">
@@ -279,16 +280,16 @@ export function SystemHealthPage() {
   }
 
   return (
-    <RecordsPage title="System activity & health" active="System Activity & Health"
+    <RecordsPage title="System Activity & Health" active="System Activity & Health"
       description="Review availability, service performance and operational incidents."
       query={query} setQuery={setQuery} searchLabel="Search system health" modal={modal} setModal={setModal}
-      actions={<><AdminButton icon="activity" onClick={refresh}>Refresh</AdminButton><AdminButton primary icon="download" onClick={downloadReport}>Download report</AdminButton></>}>
+      actions={<><AdminButton icon="activity" onClick={refresh}>Refresh</AdminButton><AdminButton primary icon="download" onClick={downloadReport}>Download Report</AdminButton></>}>
       {refreshed && <p className="settings-notice" role="status">Sample report refreshed at {refreshed} CAT.</p>}
       <Metrics items={healthMetrics} />
       {noMatches && <p className="settings-notice">No health records match your search.</p>}
       <div className="operations-split">
         {trendMatches && (
-          <Panel title="Error & activity trend" caption="Hourly sample request volume · 0.07% overall error rate">
+          <Panel title="Error & Activity Trend" caption="Hourly sample request volume · 0.07% overall error rate">
             <figure className="health-chart">
               <ol aria-label="Requests by hour, Central Africa Time">
                 {hourlyRequests.map((value, index) => {
@@ -299,17 +300,17 @@ export function SystemHealthPage() {
             </figure>
           </Panel>
         )}
-        {storageMatches && <Panel title="Storage & database" caption="Sample infrastructure resources"><EventDetails labels={storage.map(([label]) => label)} values={storage.map(([, value]) => value === 'Operational' ? <Status value={value} /> : value)} /></Panel>}
+        {storageMatches && <Panel title="Storage & Database" caption="Sample infrastructure resources"><EventDetails labels={storage.map(([label]) => label)} values={storage.map(([, value]) => value === 'Operational' ? <Status value={value} /> : value)} /></Panel>}
       </div>
       <div className="health-bottom">
-        {filteredHealth.length > 0 && <Panel title="Integration health" caption="Sample business services"><EventDetails labels={filteredHealth.map(([name]) => name)} values={filteredHealth.map(([, value]) => <Status value={value} />)} /></Panel>}
-        {filteredJobs.length > 0 && <Panel title="Background jobs" caption="Sample scheduled jobs"><Table label="Background jobs" headers={['Job', 'Schedule', 'Last run']} rows={filteredJobs.map((row) => [row[0], row])} /></Panel>}
+        {filteredHealth.length > 0 && <Panel title="Integration Health" caption="Sample business services"><EventDetails labels={filteredHealth.map(([name]) => name)} values={filteredHealth.map(([, value]) => <Status value={value} />)} /></Panel>}
+        {filteredJobs.length > 0 && <Panel title="Background Jobs" caption="Sample scheduled jobs"><Table label="Background jobs" headers={['Job', 'Schedule', 'Last run']} rows={filteredJobs.map((row) => [row[0], row])} /></Panel>}
         {filteredIncidents.length > 0 && (
-          <Panel title="Recent incidents" caption="Last 30 days in the sample report">
+          <Panel title="Recent Incidents" caption="Last 30 days in the sample report">
             <ul className="health-incidents">
               {filteredIncidents.map(([name, status, detail]) => <li key={name} data-status={status === 'Degraded' ? 'Locked' : 'Active'}><Icon name={status === 'Degraded' ? 'warning' : 'check'} /><div><strong>{name}</strong><p>{status} · {detail}</p></div></li>)}
             </ul>
-            <AdminButton onClick={() => setModal({ form: (close) => <IncidentHistory onClose={close} /> })}>View incident history</AdminButton>
+            <AdminButton onClick={() => setModal({ form: (close) => <IncidentHistory onClose={close} /> })}>View Incident History</AdminButton>
           </Panel>
         )}
       </div>

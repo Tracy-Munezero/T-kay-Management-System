@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import SignInVerification from '../components/SignInVerification.jsx'
 import StaffSidebar from '../components/StaffSidebar.jsx'
-import { adminUrl, forgotPasswordUrl, executiveUrl, procurementUrl, salesUrl, signUpUrl, storeUrl } from '../components/PageHeader.jsx'
+import { adminUrl, forgotPasswordUrl, executiveUrl, financeUrl, procurementUrl, salesUrl, signUpUrl, storeUrl } from '../components/PageHeader.jsx'
 import '../styles/sign-in.css'
 
 const roles = [
@@ -19,12 +19,12 @@ export default function SignInPage() {
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [role, setRole] = useState('')
   const [verificationEmail, setVerificationEmail] = useState('')
-  const workspaceUrl = { Admin: adminUrl, 'Sales Manager': salesUrl, 'Procurement Team': procurementUrl, 'Store Manager': storeUrl, 'Management / Executive': executiveUrl }[role]
+  const workspaceUrl = { Admin: adminUrl, 'Sales Manager': salesUrl, 'Procurement Team': procurementUrl, 'Store Manager': storeUrl, 'Finance Team': financeUrl, 'Management / Executive': executiveUrl }[role]
   const help = useRef(null)
   const emailInput = useRef(null)
   const returning = useRef(false)
   useEffect(() => {
-    document.title = 'Sign in | T-Kay Investment Ltd'
+    document.title = 'Sign In | T-Kay Investment Ltd'
   }, [])
 
   function handleSubmit(event) {
@@ -52,14 +52,14 @@ export default function SignInPage() {
         <header className="signin-top">
           <span><Icon name="shield" /> T-Kay staff workspace</span>
           {verificationEmail
-            ? <button type="button" className="text-button" onClick={() => help.current.showModal()}>Need help?</button>
-            : <span>New to T-Kay? <a className="text-button" href={signUpUrl}>Request an account</a></span>}
+            ? <button type="button" className="text-button" onClick={() => help.current.showModal()}>Need Help?</button>
+            : <span>New to T-Kay? <a className="text-button" href={signUpUrl}>Request an Account</a></span>}
         </header>
         {verificationEmail ? (
           <SignInVerification email={verificationEmail} onReturn={returnToSignIn} onVerified={workspaceUrl ? () => window.location.assign(workspaceUrl) : undefined} />
         ) : (
           <section className="card signin-card" aria-labelledby="signin-title">
-            <h1 id="signin-title">Sign in to your account</h1>
+            <h1 id="signin-title">Sign In to Your Account</h1>
             <p>Use the work email linked to your staff account.</p>
             <form onSubmit={handleSubmit}>
               <div className="signin-field">
@@ -79,7 +79,7 @@ export default function SignInPage() {
               </div>
               <div className="signin-options">
                 <label><input type="checkbox" name="remember" /> Remember me</label>
-                <a className="text-button" href={forgotPasswordUrl}>Forgot password?</a>
+                <a className="text-button" href={forgotPasswordUrl}>Forgot Password?</a>
               </div>
               <fieldset className="signin-roles">
                 <legend>Login as</legend>
@@ -92,11 +92,11 @@ export default function SignInPage() {
                   ))}
                 </div>
               </fieldset>
-              <button className="button signin-submit" type="submit">Sign in <Icon name="arrow" /></button>
+              <button className="button signin-submit" type="submit">Sign In <Icon name="arrow" /></button>
             </form>
             <div className="signin-request">
               <p>Don't have a staff account?</p>
-              <a className="text-button" href={signUpUrl}>Sign up · Request access</a>
+              <a className="text-button" href={signUpUrl}>Sign up · Request Access</a>
             </div>
           </section>
         )}
@@ -105,7 +105,7 @@ export default function SignInPage() {
         </footer>
       </div>
       <dialog ref={help} aria-labelledby="verification-help-title">
-        <h2 id="verification-help-title">Need help?</h2>
+        <h2 id="verification-help-title">Need Help?</h2>
         <p>Contact your T-Kay support desk for help accessing your staff account.</p>
         <form method="dialog"><button className="button primary" autoFocus>Close</button></form>
       </dialog>

@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import SalesActions from '../components/WorkspaceActions.jsx'
 import AccountSettings from '../components/AccountSettings.jsx'
 import { InventoryAvailabilityPage, SalesRegisters } from '../components/SalesRegisters.jsx'
@@ -18,10 +19,10 @@ const sections = [
   ['settings', 'Account settings', 'settings'],
 ]
 const creationPages = {
-  'add-customer': { kind: 'customer', title: 'Add customer', destination: 'customers', details: 'Customer details', description: 'Add a customer account and assign an account owner.', action: 'Save customer', notice: 'Customer added.' },
-  'create-quotation': { kind: 'quotation', title: 'Create quotation', destination: 'quotations', notice: 'Draft quotation created.' },
-  'create-order': { kind: 'order', title: 'Create sales order', destination: 'orders', details: 'Order details', description: 'Choose a customer and warehouse for the draft order.', action: 'Save draft', notice: 'Draft sales order created.' },
-  'generate-invoice': { kind: 'invoice', title: 'Generate invoice', destination: 'invoices', details: 'Invoice details', description: 'Choose an eligible sales order to generate a draft invoice.', action: 'Generate draft', notice: 'Draft invoice generated.' },
+  'add-customer': { kind: 'customer', title: 'Add Customer', destination: 'customers', details: 'Customer details', description: 'Add a customer account and assign an account owner.', action: 'Save customer', notice: 'Customer added.' },
+  'create-quotation': { kind: 'quotation', title: 'Create Quotation', destination: 'quotations', notice: 'Draft quotation created.' },
+  'create-order': { kind: 'order', title: 'Create Sales Order', destination: 'orders', details: 'Order details', description: 'Choose a customer and warehouse for the draft order.', action: 'Save draft', notice: 'Draft sales order created.' },
+  'generate-invoice': { kind: 'invoice', title: 'Generate Invoice', destination: 'invoices', details: 'Invoice details', description: 'Choose an eligible sales order to generate a draft invoice.', action: 'Generate draft', notice: 'Draft invoice generated.' },
 }
 const salesIdentity = { role: 'Sales Manager', department: 'Sales', workspace: 'Sales Team', email: 'aline.niyonsenga@example.com' }
 const stats = {
@@ -46,14 +47,14 @@ const unique = (values) => [...new Set(values)].sort()
 const match = (values, query) => values.join(' ').toLowerCase().includes(query.trim().toLowerCase())
 
 function Panel({ title, note, children }) {
-  return <section className="card sales-panel" aria-label={title}><h2>{title}</h2>{note && <p className="records-caption">{note}</p>}{children}</section>
+  return <section className="card sales-panel" aria-label={title}><h2>{titleCase(title)}</h2>{note && <p className="records-caption">{note}</p>}{children}</section>
 }
 
 function SalesChart() {
   const values = [5.2, 8.4, 7.3, 11.2, 10.7]
   const periods = ['01–05', '06–10', '11–15', '16–20', '21–25']
   return (
-    <Panel title="October sales performance" note="01–25 Oct 2026">
+    <Panel title="October Sales Performance" note="01–25 Oct 2026">
       <ol className="sales-chart" aria-label="Sales by five-day period in millions of Rwandan francs">
         {periods.map((period, index) => <li key={period}><div className="sales-chart-bar" style={{ '--sales-bar': values[index] / 11.2 * 78 + '%' }}><span>{values[index]}M</span></div><small>{period}</small></li>)}
       </ol>
@@ -69,7 +70,7 @@ function BlockedCustomerDialog({ item, transactions, onClose, onArchive }) {
   return (
     <div className="admin-action-form">
       <header className="user-editor-header">
-        <div><h2 id="sales-dialog-title">Delete customer?</h2><p>{item.name} · {item.id}</p></div>
+        <div><h2 id="sales-dialog-title">Delete Customer?</h2><p>{item.name} · {item.id}</p></div>
         <AdminButton aria-label="Close dialog" onClick={onClose}>✕</AdminButton>
       </header>
       <div className="user-editor-body">
@@ -88,8 +89,8 @@ function BlockedCustomerDialog({ item, transactions, onClose, onArchive }) {
       <footer className="user-editor-footer">
         <div className="actions">
           <AdminButton onClick={onClose}>Cancel</AdminButton>
-          <AdminButton onClick={onArchive} disabled={archived}>Archive customer</AdminButton>
-          <AdminButton disabled>Delete customer</AdminButton>
+          <AdminButton onClick={onArchive} disabled={archived}>Archive Customer</AdminButton>
+          <AdminButton disabled>Delete Customer</AdminButton>
         </div>
       </footer>
     </div>
@@ -110,40 +111,40 @@ function CustomerPage({ item, transactions, onEdit, onDelete, onQuote, onSaveNot
   return (
     <>
       <div className="admin-heading sales-intro">
-        <div><p>{item.id} · {item.status}</p><a className="text-button" href={salesUrl + '#customers'}>Back to customers</a></div>
-        <AdminButton primary disabled={item.status === 'Archived'} onClick={onQuote}>Create quotation</AdminButton>
+        <div><p>{item.id} · {item.status}</p><a className="text-button" href={salesUrl + '#customers'}>Back to Customers</a></div>
+        <AdminButton primary disabled={item.status === 'Archived'} onClick={onQuote}>Create Quotation</AdminButton>
       </div>
       <div className="actions">
-        <AdminButton primary onClick={onEdit}>Edit customer</AdminButton>
-        <button className="button sales-delete-customer" type="button" onClick={onDelete}>Delete customer</button>
+        <AdminButton primary onClick={onEdit}>Edit Customer</AdminButton>
+        <button className="button sales-delete-customer" type="button" onClick={onDelete}>Delete Customer</button>
       </div>
       <div className="admin-metrics">{metrics.map(([label, value, note]) => (
         <div className="card admin-metric" key={label}><div>{label}</div><strong>{value}</strong>{note && <small>{note}</small>}</div>
       ))}</div>
       <div className="sales-customer-detail">
         <div>
-          <Panel title="Contacts & account details">
+          <Panel title="Contacts & Account Details">
             <EventDetails labels={['Primary contact', 'Phone', 'Email', 'Billing address', 'District', 'TIN', 'Payment terms', 'Account owner']}
               values={[item.contact, item.phone, item.email ?? '—', item.billingAddress ?? '—', item.district, item.tin ?? '—', item.paymentTerms ?? '—', item.owner]} />
           </Panel>
-          <Panel title="Relationship activity">
+          <Panel title="Relationship Activity">
             {recent.length ? <ul className="sales-followups">{recent.slice(0, 3).map(({ id, activityDate, status }) => (
               <li key={id}><strong>{status}</strong><p>{id} · {shortDate(activityDate)}</p></li>
             ))}</ul> : <p className="records-caption">No activity yet.</p>}
           </Panel>
         </div>
         <div>
-          <Panel title="Linked quotations, orders & invoices">
+          <Panel title="Linked Quotations, Orders & Invoices">
             <Table label="Linked customer transactions" headers={['Reference', 'Date', 'Total · RWF', 'Status']}
               rows={recent.map(({ id, activityDate, amount, status }) => [id, [id, shortDate(activityDate), money(amount), status]])} />
           </Panel>
-          <Panel title="Account notes">
+          <Panel title="Account Notes">
             <form className="sales-note-form" onSubmit={(event) => {
               event.preventDefault()
               onSaveNote(new FormData(event.currentTarget).get('note').trim())
             }}>
-              <label className="setting-field">Relationship note<textarea name="note" defaultValue={item.note ?? ''} rows={3} /></label>
-              <AdminButton primary type="submit">Update note</AdminButton>
+              <label className="setting-field">Relationship Note<textarea name="note" defaultValue={item.note ?? ''} rows={3} /></label>
+              <AdminButton primary type="submit">Update Note</AdminButton>
             </form>
           </Panel>
           {recent.length > 0 && <p className="sales-information">This account has linked transactions and is protected from deletion.</p>}
@@ -186,27 +187,27 @@ function InvoiceDialog({ orders, customers, initialOrder, onClose, onSave }) {
       setError(onSave({ orderId, terms, issued, due, email }, event.nativeEvent.submitter?.value === 'issue') ?? '')
     }}>
       <header className="user-editor-header">
-        <div><h2 id="sales-dialog-title">Generate invoice</h2><p>Create an invoice from a sales order · RWF</p></div>
+        <div><h2 id="sales-dialog-title">Generate Invoice</h2><p>Create an invoice from a sales order · RWF</p></div>
         <AdminButton aria-label="Close dialog" onClick={onClose}>✕</AdminButton>
       </header>
       <div className="user-editor-body">
         <div className="sales-customer-fields">
-          <label className="setting-field">Sales order *
+          <label className="setting-field">Sales Order *
             <select value={orderId} required onChange={(event) => setOrderId(event.target.value)}>
-              <option value="" disabled>Select an eligible order</option>
+              <option value="" disabled>Select an Eligible Order</option>
               {orders.map((item) => <option key={item.id} value={item.id}>{item.id} · {customers.find(({ id }) => id === item.customerId)?.name} · {money(item.amount)} RWF</option>)}
             </select>
           </label>
         </div>
         <div className="sales-invoice-dates sales-customer-fields">
           <label className="setting-field">Terms *<select value={terms} onChange={(event) => { setTerms(event.target.value); setDueOverride(null) }}>
-            <option value="0">Due on receipt</option><option value="7">Net 7</option><option value="14">Net 14</option><option value="30">Net 30</option>
+            <option value="0">Due on Receipt</option><option value="7">Net 7</option><option value="14">Net 14</option><option value="30">Net 30</option>
           </select></label>
-          <label className="setting-field">Issue date *<input type="date" value={issued} onChange={(event) => { setIssued(event.target.value); setDueOverride(null) }} required /></label>
-          <label className="setting-field">Due date *<input type="date" min={issued} value={due} onChange={(event) => setDueOverride(event.target.value)} required /></label>
+          <label className="setting-field">Issue Date *<input type="date" value={issued} onChange={(event) => { setIssued(event.target.value); setDueOverride(null) }} required /></label>
+          <label className="setting-field">Due Date *<input type="date" min={issued} value={due} onChange={(event) => setDueOverride(event.target.value)} required /></label>
         </div>
         {order && <InvoiceItems document={order} />}
-        <div className="sales-customer-fields"><label className="setting-field">Bill-to email *
+        <div className="sales-customer-fields"><label className="setting-field">Bill-to Email *
           <input key={orderId} name="email" type="email" required defaultValue={account?.email ?? ''} />
         </label></div>
         <p className="sales-information">Finance records payments. Invoice generation leaves the order balance outstanding.</p>
@@ -214,8 +215,8 @@ function InvoiceDialog({ orders, customers, initialOrder, onClose, onSave }) {
       </div>
       <footer className="user-editor-footer"><small>* Required fields</small><div className="actions">
         <AdminButton onClick={onClose}>Cancel</AdminButton>
-        <AdminButton type="submit" disabled={!order}>Create draft</AdminButton>
-        <AdminButton type="submit" primary value="issue" disabled={!order}>Issue invoice</AdminButton>
+        <AdminButton type="submit" disabled={!order}>Create Draft</AdminButton>
+        <AdminButton type="submit" primary value="issue" disabled={!order}>Issue Invoice</AdminButton>
       </div></footer>
     </form>
   )
@@ -248,15 +249,15 @@ function SalesOrderPage({ item, account, invoice, quotation, onViewInvoice, onEd
   return (
     <>
       <div className="admin-heading sales-intro">
-        <div><p>{account?.name ?? 'Customer'} · Created {shortDate(item.date)}</p><a className="text-button" href={salesUrl + '#orders'}>Back to sales orders</a></div>
+        <div><p>{account?.name ?? 'Customer'} · Created {shortDate(item.date)}</p><a className="text-button" href={salesUrl + '#orders'}>Back to Sales Orders</a></div>
       </div>
       <div className="actions">
         <strong className="sales-order-status">{item.status}</strong>
-        {invoice && <AdminButton primary onClick={onViewInvoice}>View linked invoice</AdminButton>}
-        {['Draft', 'Awaiting approval'].includes(item.status) && <AdminButton onClick={onEdit}>Edit order</AdminButton>}
-        {item.status === 'Draft' && <AdminButton primary onClick={onSubmit}>Submit for approval</AdminButton>}
-        {item.status === 'Confirmed' && <AdminButton disabled={item.amendmentRequested} onClick={onAmend}>{item.amendmentRequested ? 'Amendment requested' : 'Request amendment'}</AdminButton>}
-        {['Draft', 'Awaiting approval', 'Confirmed'].includes(item.status) && <button type="button" className="button sales-delete-customer" disabled={item.cancellationRequested} onClick={onCancel}>{item.cancellationRequested ? 'Cancellation requested' : 'Cancel order'}</button>}
+        {invoice && <AdminButton primary onClick={onViewInvoice}>View Linked Invoice</AdminButton>}
+        {['Draft', 'Awaiting approval'].includes(item.status) && <AdminButton onClick={onEdit}>Edit Order</AdminButton>}
+        {item.status === 'Draft' && <AdminButton primary onClick={onSubmit}>Submit for Approval</AdminButton>}
+        {item.status === 'Confirmed' && <AdminButton disabled={item.amendmentRequested} onClick={onAmend}>{item.amendmentRequested ? 'Amendment Requested' : 'Request Amendment'}</AdminButton>}
+        {['Draft', 'Awaiting approval', 'Confirmed'].includes(item.status) && <button type="button" className="button sales-delete-customer" disabled={item.cancellationRequested} onClick={onCancel}>{item.cancellationRequested ? 'Cancellation Requested' : 'Cancel Order'}</button>}
       </div>
       <div className="sales-dashboard-grid">
         <div>
@@ -264,7 +265,7 @@ function SalesOrderPage({ item, account, invoice, quotation, onViewInvoice, onEd
             <EventDetails labels={['Customer', 'Contact', 'Delivery address', 'Warehouse', 'Requested delivery', 'Quotation source']}
               values={[account ? account.name + ' · ' + account.id : '—', account ? account.contact + ' · ' + account.phone : '—', item.deliveryAddress || '—', item.warehouse, shortDate(item.deliveryDate), quotation?.id ?? 'Direct order']} />
           </Panel>
-          <Panel title="Order line items" note="Prices exclude VAT · RWF">
+          <Panel title="Order Line Items" note="Prices exclude VAT · RWF">
             {item.lines?.length ? <Table label="Order line items" headers={['Product / SKU', 'Quantity', 'Unit price', 'Line total']}
               rows={item.lines.map(({ sku, quantity, price }, index) => [index, [sku + ' · ' + (inventorySample.find((product) => product.sku === sku)?.product ?? sku), quantity, money(price), money(quantity * price)]])} />
               : <p className="records-caption">This order has a recorded total only.</p>}
@@ -275,14 +276,14 @@ function SalesOrderPage({ item, account, invoice, quotation, onViewInvoice, onEd
           </Panel>
         </div>
         <div>
-          <Panel title="Fulfillment timeline">
+          <Panel title="Fulfillment Timeline">
             <ul className="sales-followups">
               <li><strong>Order created</strong><p>{shortDate(item.date)}</p></li>
               <li><strong>{item.status}</strong><p>{item.fulfillment}</p></li>
               {item.deliveryDate && <li><strong>Requested delivery</strong><p>{shortDate(item.deliveryDate)}</p></li>}
             </ul>
           </Panel>
-          <Panel title="Approval & payment context">
+          <Panel title="Approval & Payment Context">
             <EventDetails labels={['Approval status', 'Payment status', 'Linked invoice', 'Paid', 'Balance']}
               values={[item.status, item.payment, invoice?.id ?? '—', invoice ? money(invoice.amount - invoice.balance) + ' RWF' : '—', invoice ? money(invoice.balance) + ' RWF' : '—']} />
           </Panel>
@@ -338,19 +339,19 @@ function SalesDocumentDialog({ title, customers, record, creating, duplicating, 
   return (
     <form className="admin-action-form" onSubmit={submit}>
       <header className="user-editor-header">
-        <div><h2 id="sales-dialog-title">{title}</h2><p>Sales Team · Currency RWF</p></div>
+        <div><h2 id="sales-dialog-title">{titleCase(title)}</h2><p>Sales Team · Currency RWF</p></div>
         <AdminButton onClick={onClose} aria-label="Close dialog">✕</AdminButton>
       </header>
       <div className="user-editor-body">
         <div className="user-field-pair sales-customer-fields">
           <label className="setting-field">Customer *
             <select name="customerId" value={customerId} onChange={(event) => { setCustomerId(event.target.value); setQuotationId('') }} required>
-              <option value="" disabled>Select a customer</option>
+              <option value="" disabled>Select a Customer</option>
               {customers.map(({ id, name }) => <option key={id} value={id}>{name} · {id}</option>)}
             </select>
           </label>
           {isOrder ? <>
-            <label className="setting-field">Quotation source
+            <label className="setting-field">Quotation Source
               <select name="quotationId" value={quotationId} onChange={(event) => {
                 const id = event.target.value
                 setQuotationId(id)
@@ -361,43 +362,43 @@ function SalesDocumentDialog({ title, customers, record, creating, duplicating, 
                   setTaxRate(quote.taxRate)
                 }
               }}>
-                <option value="">Direct order</option>
+                <option value="">Direct Order</option>
                 {quotations.filter((item) => item.customerId === customerId).map(({ id }) => <option key={id}>{id}</option>)}
               </select>
             </label>
-            <label className="setting-field">Fulfillment warehouse *
+            <label className="setting-field">Fulfillment Warehouse *
               <select name="warehouse" value={warehouse} onChange={(event) => setWarehouse(event.target.value)}>{warehouses.map((item) => <option key={item}>{item}</option>)}</select>
             </label>
-            <label className="setting-field">Delivery date *<input name="deliveryDate" type="date" min={record?.deliveryDate && record.deliveryDate < today() ? record.deliveryDate : today()} defaultValue={record?.deliveryDate} required /></label>
-          </> : <label className="setting-field">Valid until *<input name="validUntil" type="date" min={earliestValidity} defaultValue={duplicating ? '' : record?.validUntil} required /></label>}
+            <label className="setting-field">Delivery Date *<input name="deliveryDate" type="date" min={record?.deliveryDate && record.deliveryDate < today() ? record.deliveryDate : today()} defaultValue={record?.deliveryDate} required /></label>
+          </> : <label className="setting-field">Valid Until *<input name="validUntil" type="date" min={earliestValidity} defaultValue={duplicating ? '' : record?.validUntil} required /></label>}
         </div>
         <section className="sales-quote-items" aria-label="Line items">
-          <h3>Line items * · Prices exclude VAT</h3>
+          <h3>Line Items * · Prices Exclude VAT</h3>
           {lines.map(({ id, sku, quantity, price }, index) => (
             <div key={id} className="sales-quote-line sales-customer-fields">
               <label className="setting-field">Product / SKU *
                 <select value={sku} onChange={(event) => updateLine(id, 'sku', event.target.value)} required>
-                  <option value="" disabled>Select a product</option>
+                  <option value="" disabled>Select a Product</option>
                   {inventorySample.map(({ sku, product }) => <option key={sku} value={sku}>{sku} · {product}</option>)}
                 </select>
               </label>
               <label className="setting-field">Qty{sku ? ' · ' + inventorySample.find((product) => product.sku === sku)?.unit : ''} *<input type="number" min="1" step="1" value={quantity} onChange={(event) => updateLine(id, 'quantity', event.target.value)} required /></label>
-              <label className="setting-field">Unit price · RWF *<input type="number" min="1" step="1" value={price} onChange={(event) => updateLine(id, 'price', event.target.value)} required /></label>
-              <AdminButton icon="trash" title="Remove item" aria-label={'Remove item ' + (index + 1)} disabled={lines.length === 1}
+              <label className="setting-field">Unit Price · RWF *<input type="number" min="1" step="1" value={price} onChange={(event) => updateLine(id, 'price', event.target.value)} required /></label>
+              <AdminButton icon="trash" title="Remove Item" aria-label={'Remove item ' + (index + 1)} disabled={lines.length === 1}
                 onClick={() => setLines((current) => current.filter((line) => line.id !== id))} />
             </div>
           ))}
           <div><AdminButton onClick={() => {
             const id = nextLine.current++
             setLines((current) => [...current, { id, sku: '', quantity: '', price: '' }])
-          }}>＋ Add item</AdminButton></div>
+          }}>＋ Add Item</AdminButton></div>
         </section>
         <div className="user-field-pair sales-customer-fields">
-          <label className="setting-field">Tax treatment *
+          <label className="setting-field">Tax Treatment *
             <select value={taxRate} onChange={(event) => setTaxRate(Number(event.target.value))}><option value={18}>VAT · 18%</option><option value={0}>No VAT</option></select>
           </label>
-          <label className="setting-field">Payment terms *
-            <select name="paymentTerms" defaultValue={record?.paymentTerms ?? 'Net 7'}><option>Due on receipt</option><option>Net 7</option><option>Net 14</option><option>Net 30</option></select>
+          <label className="setting-field">Payment Terms *
+            <select name="paymentTerms" defaultValue={record?.paymentTerms ?? 'Net 7'}><option value="Due on receipt">Due on Receipt</option><option>Net 7</option><option>Net 14</option><option>Net 30</option></select>
           </label>
         </div>
         {isOrder && availability.length > 0 && (
@@ -409,8 +410,8 @@ function SalesDocumentDialog({ title, customers, record, creating, duplicating, 
           <EventDetails labels={['Subtotal', 'VAT · ' + taxRate + '%', 'Total']} values={[subtotal, tax, total].map((amount) => money(amount) + ' RWF')} />
         </div>
         <div className="sales-customer-fields">
-           {isOrder ? <label className="setting-field">Delivery address *<input name="deliveryAddress" defaultValue={record?.deliveryAddress} required /></label>
-            : <label className="setting-field">Customer note<input name="note" defaultValue={record?.note} /></label>}
+           {isOrder ? <label className="setting-field">Delivery Address *<input name="deliveryAddress" defaultValue={record?.deliveryAddress} required /></label>
+            : <label className="setting-field">Customer Note<input name="note" defaultValue={record?.note} /></label>}
         </div>
          {isOrder && total > 5000000 && <p className="sales-information"><strong>Manager review</strong><br />Orders above 5,000,000 RWF require manager review in the sales workflow.</p>}
         {creating && !isOrder && <p className="sales-information">Send quotation records it as Sent in this preview. Email delivery requires an integration.</p>}
@@ -420,8 +421,8 @@ function SalesDocumentDialog({ title, customers, record, creating, duplicating, 
         <small>* Required fields</small>
         <div className="actions">
           <AdminButton onClick={onClose}>Cancel</AdminButton>
-          <AdminButton type="submit" primary={!(creating || (isOrder && record?.status === 'Draft'))}>{creating || duplicating ? 'Save draft' : 'Save changes'}</AdminButton>
-          {(creating || (isOrder && record?.status === 'Draft')) && <AdminButton type="submit" primary value="submit">{isOrder ? 'Submit for approval' : 'Send quotation'}</AdminButton>}
+          <AdminButton type="submit" primary={!(creating || (isOrder && record?.status === 'Draft'))}>{creating || duplicating ? 'Save Draft' : 'Save Changes'}</AdminButton>
+          {(creating || (isOrder && record?.status === 'Draft')) && <AdminButton type="submit" primary value="submit">{isOrder ? 'Submit for Approval' : 'Send Quotation'}</AdminButton>}
         </div>
       </footer>
     </form>
@@ -437,7 +438,7 @@ function QuotationPage({ customers, onSave, backTo, initialCustomerId }) {
     <>
       <div className="admin-heading sales-intro">
         <p>Prepare an offer for a customer and save it as a draft.</p>
-        <a className="text-button" href={backTo}>Back to {backTo.includes('#customers/') ? 'customer' : backTo.endsWith('#quotations') ? 'quotations' : 'overview'}</a>
+        <a className="text-button" href={backTo}>Back to {backTo.includes('#customers/') ? 'Customer' : backTo.endsWith('#quotations') ? 'Quotations' : 'Overview'}</a>
       </div>
       <form className="sales-create-form" onSubmit={(event) => {
         event.preventDefault()
@@ -445,21 +446,21 @@ function QuotationPage({ customers, onSave, backTo, initialCustomerId }) {
         setError(onSave(fields) ?? '')
       }}>
         <div className="sales-quotation-grid">
-          <Panel title="Quotation details">
+          <Panel title="Quotation Details">
             <div className="admin-action-fields">
               <label className="setting-field">Customer
                 <select name="customerId" required value={customerId} onChange={(event) => setCustomerId(event.target.value)}>
-                  <option value="" disabled>Select a customer</option>
+                  <option value="" disabled>Select a Customer</option>
                   {customers.map(({ id, name }) => <option key={id} value={id}>{name} · {id}</option>)}
                 </select>
               </label>
               <div className="user-field-pair">
-                <label className="setting-field">Valid until<input name="validUntil" type="date" min={today()} required /></label>
+                <label className="setting-field">Valid Until<input name="validUntil" type="date" min={today()} required /></label>
                 <label className="setting-field">Amount (RWF)<input name="amount" type="number" min="1" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} /></label>
               </div>
             </div>
           </Panel>
-          <Panel title="Quotation summary">
+          <Panel title="Quotation Summary">
             <dl className="sales-quotation-summary">
               <div><dt>Customer</dt><dd>{selectedCustomer?.name ?? '—'}</dd></div>
               <div><dt>Account owner</dt><dd>{selectedCustomer?.owner ?? '—'}</dd></div>
@@ -471,7 +472,7 @@ function QuotationPage({ customers, onSave, backTo, initialCustomerId }) {
         {error && <p className="user-form-error" role="alert">{error}</p>}
         <div className="actions sales-create-actions">
           <a className="button" href={backTo}>Cancel</a>
-          <AdminButton primary icon="check" type="submit">Save draft</AdminButton>
+          <AdminButton primary icon="check" type="submit">Save Draft</AdminButton>
         </div>
       </form>
     </>
@@ -483,26 +484,26 @@ function SalesFields({ kind, record, customers, orders }) {
     <>
       {kind === 'customer' ? (
         <>
-          <label className="setting-field">Customer name<input name="name" required defaultValue={record?.name} /></label>
+          <label className="setting-field">Customer Name<input name="name" required defaultValue={record?.name} /></label>
           <div className="user-field-pair">
-            <label className="setting-field">Primary contact<input name="contact" required defaultValue={record?.contact} /></label>
+            <label className="setting-field">Primary Contact<input name="contact" required defaultValue={record?.contact} /></label>
             <label className="setting-field">Phone<input name="phone" required defaultValue={record?.phone} /></label>
             <label className="setting-field">District<input name="district" required defaultValue={record?.district} /></label>
-            <label className="setting-field">Account owner<select name="owner" defaultValue={record?.owner}>{owners.map((owner) => <option key={owner}>{owner}</option>)}</select></label>
+            <label className="setting-field">Account Owner<select name="owner" defaultValue={record?.owner}>{owners.map((owner) => <option key={owner}>{owner}</option>)}</select></label>
           </div>
-          <label className="setting-field">Status<select name="status" defaultValue={record?.status}><option>Active</option><option>Credit hold</option></select></label>
+          <label className="setting-field">Status<select name="status" defaultValue={record?.status}><option>Active</option><option value="Credit hold">Credit Hold</option></select></label>
           </>
       ) : kind === 'invoice' ? (
-        <label className="setting-field">Sales order<select name="orderId" required defaultValue={record?.id ?? ''}>
-          <option value="" disabled>Select a confirmed order</option>
+        <label className="setting-field">Sales Order<select name="orderId" required defaultValue={record?.id ?? ''}>
+          <option value="" disabled>Select a Confirmed Order</option>
           {orders.map((order) => <option key={order.id} value={order.id}>{order.id} · {money(order.amount)} RWF</option>)}
         </select></label>
       ) : (
         <>
-          <label className="setting-field">Customer<select name="customerId" required defaultValue={record?.customerId ?? ''}><option value="" disabled>Select a customer</option>{customers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</select></label>
+          <label className="setting-field">Customer<select name="customerId" required defaultValue={record?.customerId ?? ''}><option value="" disabled>Select a Customer</option>{customers.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</select></label>
           <label className="setting-field">Amount (RWF)<input name="amount" type="number" min="1" step="1" required defaultValue={record?.amount} /></label>
           {kind === 'order' && <label className="setting-field">Warehouse<select name="warehouse" defaultValue={record?.warehouse}>{warehouses.map((warehouse) => <option key={warehouse}>{warehouse}</option>)}</select></label>}
-          {kind === 'quotation' && <label className="setting-field">Valid until<input name="validUntil" type="date" required defaultValue={record?.validUntil} /></label>}
+          {kind === 'quotation' && <label className="setting-field">Valid Until<input name="validUntil" type="date" required defaultValue={record?.validUntil} /></label>}
           </>
       )}
     </>
@@ -525,7 +526,7 @@ function CreateSalesRecord({ page, origin, customers, orders, onSave }) {
     <>
       <div className="admin-heading sales-intro">
         <p>{page.description}</p>
-        <a className="text-button" href={backTo}>Back to {backLabel}</a>
+        <a className="text-button" href={backTo}>Back to {titleCase(backLabel)}</a>
       </div>
       <form className="sales-create-form" onSubmit={submit}>
         <Panel title={page.details}>
@@ -536,7 +537,7 @@ function CreateSalesRecord({ page, origin, customers, orders, onSave }) {
         {error && <p className="user-form-error" role="alert">{error}</p>}
         <div className="actions sales-create-actions">
           <a className="button" href={backTo}>Cancel</a>
-          <AdminButton primary icon="check" type="submit" disabled={!canSave}>{page.action}</AdminButton>
+          <AdminButton primary icon="check" type="submit" disabled={!canSave}>{titleCase(page.action)}</AdminButton>
         </div>
       </form>
     </>
@@ -547,17 +548,17 @@ function CustomerFields({ record }) {
   return (
     <>
       <div className="user-field-pair sales-customer-fields">
-        <label className="setting-field">Company name *<input name="name" defaultValue={record?.name} placeholder="Enter registered business name" required /></label>
+        <label className="setting-field">Company Name *<input name="name" defaultValue={record?.name} placeholder="Enter registered business name" required /></label>
         <label className="setting-field">TIN{(!record || record.tin) && ' *'}<input name="tin" defaultValue={record?.tin} inputMode="numeric" pattern="[0-9]{9}" maxLength={9} placeholder="Enter 9-digit TIN" required={!record || Boolean(record.tin)} /></label>
-        <label className="setting-field">Primary contact *<input name="contact" defaultValue={record?.contact} placeholder="Enter full name" required /></label>
+        <label className="setting-field">Primary Contact *<input name="contact" defaultValue={record?.contact} placeholder="Enter full name" required /></label>
         <label className="setting-field">Email{(!record || record.email) && ' *'}<input name="email" defaultValue={record?.email} type="email" placeholder="Enter work email address" required={!record || Boolean(record.email)} /></label>
         <label className="setting-field">Phone *<input name="phone" defaultValue={record?.phone} type="tel" placeholder="+250 788 000 000" required /></label>
-        <label className="setting-field">Billing address{(!record || record.billingAddress) && ' *'}<input name="billingAddress" defaultValue={record?.billingAddress} placeholder="Enter street and city" required={!record || Boolean(record.billingAddress)} /></label>
+        <label className="setting-field">Billing Address{(!record || record.billingAddress) && ' *'}<input name="billingAddress" defaultValue={record?.billingAddress} placeholder="Enter street and city" required={!record || Boolean(record.billingAddress)} /></label>
         <label className="setting-field">District *<input name="district" defaultValue={record?.district} placeholder="Enter district" required /></label>
-        <label className="setting-field">Payment terms *<select name="paymentTerms" defaultValue={record?.paymentTerms ?? (record ? '' : 'Net 7')}>{record && !record.paymentTerms && <option value="">Select payment terms</option>}<option>Due on receipt</option><option>Net 7</option><option>Net 14</option><option>Net 30</option></select></label>
-        <label className="setting-field">Account owner *<select name="owner" defaultValue={record?.owner ?? salesperson}>{owners.map((owner) => <option key={owner}>{owner}</option>)}</select></label>
-        <label className="setting-field">Credit limit · RWF<input name="creditLimit" type="number" min="0" step="1" defaultValue={record?.creditLimit ?? (record ? '' : 0)} /></label>
-        <label className="setting-field">Trading status *<select name="status" defaultValue={record?.status}>{record?.status === 'Archived' && <option>Archived</option>}<option>Active</option><option>Credit hold</option></select></label>
+        <label className="setting-field">Payment Terms *<select name="paymentTerms" defaultValue={record?.paymentTerms ?? (record ? '' : 'Net 7')}>{record && !record.paymentTerms && <option value="">Select Payment Terms</option>}<option value="Due on receipt">Due on Receipt</option><option>Net 7</option><option>Net 14</option><option>Net 30</option></select></label>
+        <label className="setting-field">Account Owner *<select name="owner" defaultValue={record?.owner ?? salesperson}>{owners.map((owner) => <option key={owner}>{owner}</option>)}</select></label>
+        <label className="setting-field">Credit Limit · RWF<input name="creditLimit" type="number" min="0" step="1" defaultValue={record?.creditLimit ?? (record ? '' : 0)} /></label>
+        <label className="setting-field">Trading Status *<select name="status" defaultValue={record?.status}>{record?.status === 'Archived' && <option>Archived</option>}<option>Active</option><option value="Credit hold">Credit Hold</option></select></label>
       </div>
       <p className="sales-information"><strong>{record ? 'Updating ' + record.id : 'Customer ID assigned on save'}</strong><br />TIN and email must be unique.</p>
     </>
@@ -584,7 +585,7 @@ function SalesEditor({ title, kind, record, customers, orders, onSave, onClose }
   return (
     <AdminActionForm id="sales-dialog-title" title={title}
       description={addingCustomer ? 'Sales Team · Create a customer account and primary contact.' : customerEditor ? [record.name, record.id, record.updated && ('Last updated ' + shortDate(record.updated))].filter(Boolean).join(' · ') : 'Changes are saved in this sales preview.'}
-      label={addingCustomer ? 'Add customer' : customerEditor ? 'Save changes' : 'Save'} icon={customerEditor ? undefined : 'check'}
+      label={addingCustomer ? 'Add Customer' : customerEditor ? 'Save Changes' : 'Save'} icon={customerEditor ? undefined : 'check'}
       note={customerEditor ? '* Required fields' : undefined} onSubmit={submit} onClose={onClose}>
       <div className="admin-action-fields">
         {customerEditor ? <CustomerFields record={record} /> : <SalesFields kind={kind} record={record} customers={customers} orders={orders} />}
@@ -639,7 +640,7 @@ export default function SalesWorkspace() {
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
-  useEffect(() => { document.title = title + ' | T-Kay Investment Ltd' }, [title])
+  useEffect(() => { document.title = titleCase(title) + ' | T-Kay Investment Ltd' }, [title])
   useEffect(() => { if (modal && !dialog.current.open) dialog.current.showModal() }, [modal])
 
   const customer = (id) => customers.find((item) => item.id === id)
@@ -658,19 +659,19 @@ export default function SalesWorkspace() {
   function close() { dialog.current.close() }
   function edit(kind, record, mode = 'edit') {
     if (kind === 'invoice' && (view === 'invoices' || record)) {
-      setModal({ title: 'Generate invoice', invoiceForm: true, record })
+      setModal({ title: 'Generate Invoice', invoiceForm: true, record })
       return
     }
     if (kind === 'order' && ((!record && view === 'orders') || record?.lines?.length)) {
-      setModal({ title: record ? 'Edit sales order' : 'Create sales order', salesOrderForm: true, kind, record })
+      setModal({ title: record ? 'Edit Sales Order' : 'Create Sales Order', salesOrderForm: true, kind, record })
       return
     }
     if (kind === 'quotation' && ((!record && view === 'quotations') || record?.lines)) {
-      setModal({ title: !record ? 'Create quotation' : mode === 'duplicate' ? 'Duplicate quotation' : 'Edit quotation', quotationForm: true, record, mode })
+      setModal({ title: !record ? 'Create Quotation' : mode === 'duplicate' ? 'Duplicate Quotation' : 'Edit Quotation', quotationForm: true, record, mode })
       return
     }
     if (kind === 'customer' && !record && view === 'customers') {
-      setModal({ title: 'Add customer', kind, form: true })
+      setModal({ title: 'Add Customer', kind, form: true })
       return
     }
     if (!record) {
@@ -741,7 +742,7 @@ export default function SalesWorkspace() {
   function deleteCustomer(item) {
     const transactions = linked(item.id)
     if (transactions.length) {
-      setModal({ title: 'Delete customer?', blockedCustomer: item, transactions })
+      setModal({ title: 'Delete Customer?', blockedCustomer: item, transactions })
       return
     }
     confirm('Delete customer', 'Remove ' + item.name + ' from the preview directory?', () => {
@@ -784,7 +785,7 @@ export default function SalesWorkspace() {
           setOrders((current) => [{ id, customerId: item.customerId, amount: item.amount, status: 'Draft', date: today(), warehouse: warehouses[0], fulfillment: 'Not allocated', payment: 'Unpaid', quotationId: item.id, lines: item.lines, subtotal: item.subtotal, tax: item.tax, taxRate: item.taxRate, paymentTerms: item.paymentTerms }, ...current])
           setQuotations((current) => current.map((quote) => quote.id === item.id ? { ...quote, orderId: id } : quote))
           setNotice('Draft order ' + id + ' created.')
-        })}>Convert to order</button>)}
+        })}>Convert to Order</button>)}
     </SalesActions>
   }
   function showOrder(item) {
@@ -830,7 +831,7 @@ export default function SalesWorkspace() {
         <div className="admin-workspace-label"><small>Current workspace</small><strong>Sales Team</strong></div>
         <nav className="admin-nav" aria-label="Sales workspace">
           <small>Workspace</small>
-          {sections.filter(([id]) => id !== 'settings').map(([id, text, icon]) => <a key={id} href={salesUrl + '#' + id} aria-current={view === id ? 'page' : (creationPage?.destination === id || (detailCustomer && id === 'customers') || (detailOrder && id === 'orders') || (detailInvoice && id === 'invoices') || (detailInventory && id === 'inventory')) ? 'location' : undefined}><Icon name={icon} />{text}</a>)}
+          {sections.filter(([id]) => id !== 'settings').map(([id, text, icon]) => <a key={id} href={salesUrl + '#' + id} aria-current={view === id ? 'page' : (creationPage?.destination === id || (detailCustomer && id === 'customers') || (detailOrder && id === 'orders') || (detailInvoice && id === 'invoices') || (detailInventory && id === 'inventory')) ? 'location' : undefined}><Icon name={icon} />{titleCase(text)}</a>)}
         </nav>
         <div className="admin-sidebar-end">
           <a className="workspace-profile-link" href={salesUrl + '#settings'} aria-current={view === 'settings' ? 'page' : undefined}>Profile &amp; Settings</a>
@@ -841,7 +842,7 @@ export default function SalesWorkspace() {
 
       <div className="sales-main">
         <header className="sales-header admin-top">
-          <div><small>Sales Team / {detailInventory ? 'Inventory availability' : detailInvoice ? 'Invoices' : detailOrder ? 'Sales orders' : detailCustomer ? 'Customers' : view === 'overview' ? 'Dashboard' : label}</small><h1>{title}</h1></div>
+          <div><small>Sales Team / {detailInventory ? 'Inventory Availability' : detailInvoice ? 'Invoices' : detailOrder ? 'Sales Orders' : detailCustomer ? 'Customers' : view === 'overview' ? 'Dashboard' : titleCase(label)}</small><h1>{titleCase(title)}</h1></div>
           <div className="actions">
             {view !== 'settings' && !creationPage && !detailPage && <Search label="Search workspace" value={query} onChange={(value) => filter(setQuery, value)} />}
             <AdminButton icon="bell" aria-label="Notifications" onClick={() => show('Notifications', ['Follow-ups', 'Stock alerts'], [followups.length, stock.length])} />
@@ -852,26 +853,26 @@ export default function SalesWorkspace() {
           {view !== 'settings' && !creationPage && !detailPage && <div className="admin-heading sales-intro"><div><p>{descriptions[view]}</p><small>T-Kay Investment Ltd · Rwanda · Sample snapshot, 25 Oct 2026 · Currency RWF</small></div>
             {['overview', 'quotations', 'customers', 'orders', 'invoices'].includes(view) &&
               <AdminButton primary icon="userAdd" onClick={() => edit(({ customers: 'customer', orders: 'order', invoices: 'invoice' })[view] ?? 'quotation')}>
-                {({ customers: 'Add customer', orders: 'Create sales order', invoices: 'Generate invoice' })[view] ?? 'Create quotation'}
+                {({ customers: 'Add customer', orders: 'Create sales order', invoices: 'Generate invoice' })[view] ?? 'Create Quotation'}
               </AdminButton>}
           </div>}
-          {!detailPage && stats[view] && <div className="admin-metrics">{stats[view].map(([caption, value, note]) => <div className="card admin-metric" key={caption}><div>{caption}</div><strong>{value}</strong><small>{note}</small></div>)}</div>}
+          {!detailPage && stats[view] && <div className="admin-metrics">{stats[view].map(([caption, value, note]) => <div className="card admin-metric" key={caption}><div>{titleCase(caption)}</div><strong>{value}</strong><small>{note}</small></div>)}</div>}
           {notice && <p className="settings-notice sales-notice" role="status">{notice}</p>}
           {detailInventory && <InventoryAvailabilityPage item={detailInventory} />}
           {detailInvoice && <>
             <div className="admin-heading sales-intro">
-              <div><p>{name(detailInvoice.customerId)} · {detailInvoice.orderId}</p><a className="text-button" href={salesUrl + '#invoices'}>Back to invoices</a></div>
+              <div><p>{name(detailInvoice.customerId)} · {detailInvoice.orderId}</p><a className="text-button" href={salesUrl + '#invoices'}>Back to Invoices</a></div>
             </div>
             <div className="actions">
-              {detailInvoice.status === 'Draft' && <AdminButton primary onClick={() => issueInvoice(detailInvoice)}>Issue invoice</AdminButton>}
-              {['Issued', 'Partially paid', 'Overdue'].includes(detailInvoice.status) && <AdminButton primary onClick={() => sendInvoice(detailInvoice)}>Send invoice</AdminButton>}
+              {detailInvoice.status === 'Draft' && <AdminButton primary onClick={() => issueInvoice(detailInvoice)}>Issue Invoice</AdminButton>}
+              {['Issued', 'Partially paid', 'Overdue'].includes(detailInvoice.status) && <AdminButton primary onClick={() => sendInvoice(detailInvoice)}>Send Invoice</AdminButton>}
               {detailInvoice.status !== 'Draft' && <AdminButton onClick={() => viewInvoice(detailInvoice, true)}>Print / Save as PDF</AdminButton>}
-              {orders.some(({ id }) => id === detailInvoice.orderId) && <a className="button" href={salesUrl + '#orders/' + detailInvoice.orderId}>View sales order</a>}
+              {orders.some(({ id }) => id === detailInvoice.orderId) && <a className="button" href={salesUrl + '#orders/' + detailInvoice.orderId}>View Sales Order</a>}
             </div>
             <div className="sales-dashboard-grid">
               <InvoiceDocument item={detailInvoice} account={customer(detailInvoice.customerId)} order={orders.find(({ id }) => id === detailInvoice.orderId)} />
               <div>
-                <Panel title="Invoice status timeline">
+                <Panel title="Invoice Status Timeline">
                   <ul className="sales-followups">
                     <li><strong>Draft created</strong><p>{shortDate(detailInvoice.created ?? detailInvoice.issued)}</p></li>
                     {detailInvoice.issued && <li><strong>Issued</strong><p>{shortDate(detailInvoice.issued)}</p></li>}
@@ -879,7 +880,7 @@ export default function SalesWorkspace() {
                     {!['Draft', 'Issued'].includes(detailInvoice.status) && <li><strong>{detailInvoice.status}</strong></li>}
                   </ul>
                 </Panel>
-                <Panel title="Payments · read-only">
+                <Panel title="Payments · Read-Only">
                   <EventDetails labels={['Payment received', 'Balance due', 'Due date']} values={[
                     money(detailInvoice.status === 'Void' ? 0 : detailInvoice.amount - detailInvoice.balance) + ' RWF',
                     money(detailInvoice.balance) + ' RWF', shortDate(detailInvoice.due),
@@ -918,20 +919,20 @@ export default function SalesWorkspace() {
           {view === 'overview' && !detailPage && (
             <>
               <div className="sales-dashboard-grid">
-                <div><SalesChart /><Panel title="Recent sales orders" note="All amounts in RWF">{orderTable(orders.filter((item) => match([item.id, name(item.customerId), item.status], query)).slice(0, 3))}</Panel></div>
+                <div><SalesChart /><Panel title="Recent Sales Orders" note="All amounts in RWF">{orderTable(orders.filter((item) => match([item.id, name(item.customerId), item.status], query)).slice(0, 3))}</Panel></div>
                 <div>
-                  <Panel title="Quotations to follow up" note="3 sample quotations">
+                  <Panel title="Quotations to Follow up" note="3 sample quotations">
                     <ul className="sales-followups">{followups.map((item, index) => match([item.id, name(item.customerId)], query) && <li key={item.id}><button className="text-button" type="button" onClick={() => showQuote(item)}>● {item.id} · {name(item.customerId)}</button><p>{money(item.amount)} RWF · {item.orderId ? 'Converted to ' + item.orderId : item.reminderRecorded ? 'Reminder recorded' : ['Call Diane', 'Send reminder'][index] ?? item.status}</p></li>)}</ul>
                   </Panel>
-                  <Panel title="Stock availability alerts">
+                  <Panel title="Stock Availability Alerts">
                     <ul className="sales-stock">{stock.filter((item) => match(item, query)).map(([product, sku, depot, units, text]) => <li key={sku} data-status={units === '0' ? 'Suspended' : 'Locked'}><strong>{product} {sku} · {units === '0' ? 'out of stock' : units + ' available'}</strong><p>{depot} · {text}</p></li>)}</ul>
                   </Panel>
                 </div>
               </div>
               <div className="sales-overview-bottom">
-                <Panel title="Order and invoice status" note="October sample totals"><div className="sales-summary-line"><strong>Confirmed (6)</strong> Picking (5) · Dispatched (4) · Awaiting approval (3)</div><div className="sales-summary-line"><strong>Issued (4)</strong> Partially paid (2) · Paid (18) · Overdue (1)</div></Panel>
-                <Panel title="Customer activities" note="25 October"><ul className="sales-followups"><li>08:30 · Jean Bosco confirmed delivery for 27 Oct.</li><li>08:10 · Diane requested revised quotation terms.</li></ul>
-                  <div className="actions">{[['customer', 'Add customer'], ['quotation', 'Create quotation'], ['order', 'Create order'], ['invoice', 'Generate invoice']].map(([kind, text]) => <AdminButton key={kind} primary={kind === 'customer'} onClick={() => edit(kind)}>{text}</AdminButton>)}</div>
+                <Panel title="Order and Invoice Status" note="October sample totals"><div className="sales-summary-line"><strong>Confirmed (6)</strong> Picking (5) · Dispatched (4) · Awaiting approval (3)</div><div className="sales-summary-line"><strong>Issued (4)</strong> Partially paid (2) · Paid (18) · Overdue (1)</div></Panel>
+                <Panel title="Customer Activities" note="25 October"><ul className="sales-followups"><li>08:30 · Jean Bosco confirmed delivery for 27 Oct.</li><li>08:10 · Diane requested revised quotation terms.</li></ul>
+                  <div className="actions">{[['customer', 'Add customer'], ['quotation', 'Create quotation'], ['order', 'Create order'], ['invoice', 'Generate invoice']].map(([kind, text]) => <AdminButton key={kind} primary={kind === 'customer'} onClick={() => edit(kind)}>{titleCase(text)}</AdminButton>)}</div>
                 </Panel>
               </div>
             </>
@@ -940,13 +941,13 @@ export default function SalesWorkspace() {
           {['customers', 'quotations'].includes(view) && (
             <>
               {!isCustomers && <div className="card actions sales-tabs" aria-label="Quotation status">{['', 'Draft', 'Sent', 'Accepted', 'Rejected', 'Expired'].map((value) =>
-                <button className="user-name" type="button" key={value} aria-pressed={status === value} onClick={() => filter(setStatus, value)}>{value || 'All'} ({value ? quotations.filter((item) => item.status === value).length : quotations.length})</button>)}</div>}
+                <button className="user-name" type="button" key={value} aria-pressed={status === value} onClick={() => filter(setStatus, value)}>{titleCase(value || 'All')} ({value ? quotations.filter((item) => item.status === value).length : quotations.length})</button>)}</div>}
               <div className="admin-filters sales-filters">
                 <Search label={isCustomers ? 'Search name, account ID or contact' : 'Search quotation or customer'} value={query} onChange={(value) => filter(setQuery, value)} />
-                {isCustomers && <Select label="Customer status" empty="All statuses" values={['Active', 'Credit hold', 'Archived']} value={status} onChange={(value) => filter(setStatus, value)} />}
+                {isCustomers && <Select label="Customer Status" empty="All statuses" values={['Active', 'Credit hold', 'Archived']} value={status} onChange={(value) => filter(setStatus, value)} />}
                 <Select label="Owner" empty="All owners" values={owners} value={owner} onChange={(value) => filter(setOwner, value)} />
                 {isCustomers ? <Select label="District" empty="All districts" values={unique(customers.map((item) => item.district))} value={district} onChange={(value) => filter(setDistrict, value)} />
-                  : <Select label="Validity month" empty="Validity date" values={unique(quotations.map((item) => item.validUntil.slice(0, 7)))} value={validity} onChange={(value) => filter(setValidity, value)} />}
+                  : <Select label="Validity Month" empty="Validity date" values={unique(quotations.map((item) => item.validUntil.slice(0, 7)))} value={validity} onChange={(value) => filter(setValidity, value)} />}
                 <AdminButton icon="download" onClick={() => downloadCsv('t-kay-' + view + '.csv', isCustomers ? customerHeaders : quoteHeaders, list.map(isCustomers ? customerRow : quoteRow))}>Export</AdminButton>
               </div>
               <div className="card sales-panel sales-directory">
@@ -969,13 +970,13 @@ export default function SalesWorkspace() {
             orderActions={(item) => <SalesActions id={item.id} label={item.id}>
               <a href={salesUrl + '#orders/' + item.id}>View</a>
               {['Draft', 'Awaiting approval'].includes(item.status) && <button type="button" onClick={() => edit('order', item)}>Edit</button>}
-              {orderReady.some(({ id }) => id === item.id) && <button type="button" onClick={() => edit('invoice', item)}>Generate invoice</button>}
+              {orderReady.some(({ id }) => id === item.id) && <button type="button" onClick={() => edit('invoice', item)}>Generate Invoice</button>}
             </SalesActions>}
             invoiceActions={(item) => <SalesActions id={item.id} label={item.id}>
               <a href={salesUrl + '#invoices/' + item.id}>View</a>
-              {item.status === 'Draft' ? <button type="button" onClick={() => issueInvoice(item)}>Issue invoice</button> :
+              {item.status === 'Draft' ? <button type="button" onClick={() => issueInvoice(item)}>Issue Invoice</button> :
                 <button type="button" onClick={() => viewInvoice(item, true)}>Print / Save as PDF</button>}
-              {['Issued', 'Partially paid', 'Overdue'].includes(item.status) && <button type="button" onClick={() => sendInvoice(item)}>Send invoice</button>}
+              {['Issued', 'Partially paid', 'Overdue'].includes(item.status) && <button type="button" onClick={() => sendInvoice(item)}>Send Invoice</button>}
             </SalesActions>} />}
           <footer className="sales-footer"><small>T-Kay Investment Ltd × AUCA · Integrated Business Management Platform</small><small>Sample update · 08:42 CAT</small></footer>
         </div>
@@ -1039,7 +1040,7 @@ export default function SalesWorkspace() {
           }} />
         ) : modal?.kind ? <SalesEditor key={modal.title + (modal.record?.id ?? '')} {...modal} customers={customers} orders={orderReady} onSave={save} onClose={close} /> :
           modal?.form ? <AdminActionForm id="sales-dialog-title" title={modal.title} description={modal.description} label={modal.label} danger={modal.danger} onClose={close} onSubmit={(event) => { event.preventDefault(); modal.action(); close() }} /> :
-            <div className="admin-action-form"><header className="user-editor-header"><h2 id="sales-dialog-title">{modal?.title}</h2><AdminButton aria-label="Close details" onClick={close}>✕</AdminButton></header><div className="user-editor-body">{modal?.body}</div><footer className="user-editor-footer"><div className="actions">{modal?.print && <AdminButton primary onClick={() => window.print()}>Print / Save as PDF</AdminButton>}<AdminButton onClick={close}>Done</AdminButton></div></footer></div>}
+            <div className="admin-action-form"><header className="user-editor-header"><h2 id="sales-dialog-title">{titleCase(modal?.title)}</h2><AdminButton aria-label="Close details" onClick={close}>✕</AdminButton></header><div className="user-editor-body">{modal?.body}</div><footer className="user-editor-footer"><div className="actions">{modal?.print && <AdminButton primary onClick={() => window.print()}>Print / Save as PDF</AdminButton>}<AdminButton onClick={close}>Done</AdminButton></div></footer></div>}
       </dialog>
     </main>
   )

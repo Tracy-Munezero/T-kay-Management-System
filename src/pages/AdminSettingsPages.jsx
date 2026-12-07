@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useState } from 'react'
 import { AdminButton } from '../components/AdminShell.jsx'
@@ -116,7 +117,7 @@ function SettingsSummary({ type, changes }) {
     return <dl className="settings-summary"><div><dt>Last successful sample backup</dt><dd className="admin-status" data-status="Active">30 Sep 2026 · 02:00</dd></div></dl>
   }
   if (type === 'maintenance') {
-    return <Notice title="Maintenance preview" danger>In a live workspace, maintenance mode restricts access for non-administrators.</Notice>
+    return <Notice title="Maintenance Preview" danger>In a live workspace, maintenance mode restricts access for non-administrators.</Notice>
   }
   if (type === 'numbering') {
     return <Table label="Document numbering" headers={['Document', 'Pattern', 'Next']} rows={[
@@ -154,16 +155,16 @@ function SettingsPage({ isSecurity }) {
   function reviewSecurityPolicy() {
     const display = (value) => typeof value === 'boolean' ? (value ? 'Enabled' : 'Disabled') : value || 'Empty'
     setModal({ form: (close) => (
-      <AdminActionForm id="records-dialog-title" title="Confirm security policy changes"
-        description="Review the impact before applying these changes." label="Confirm & apply" icon="shield"
+      <AdminActionForm id="records-dialog-title" title="Confirm Security Policy Changes"
+        description="Review the impact before applying these changes." label="Confirm & Apply" icon="shield"
         onClose={close} onSubmit={(event) => { event.preventDefault(); save(); close() }}>
-        <Notice title="These changes can affect workspace users">Some users may need to update their password or enroll another authentication method.</Notice>
+        <Notice title="These Changes Can Affect Workspace Users">Some users may need to update their password or enroll another authentication method.</Notice>
         <div className="admin-action-fields">
-          <h3>Changed policies</h3>
+          <h3>Changed Policies</h3>
           <dl className="admin-policy-diff">{pending.map((key) => <div key={key}><dt>{key}</dt><dd>{display(saved[key])} → {display(draft[key])}</dd></div>)}</dl>
         </div>
         <div className="admin-action-banner"><div><strong>Expected impact</strong><p>Changes to passwords, MFA or session limits can affect how users sign in. This preview applies your choices locally.</p></div></div>
-        <label className="setting-field">Administrator password (preview)<input type="password" autoComplete="off" placeholder="Demo value only" /></label>
+        <label className="setting-field">Administrator Password (Preview)<input type="password" autoComplete="off" placeholder="Demo value only" /></label>
         <small>Live re-authentication requires the authentication service. Use a demo value here.</small>
       </AdminActionForm>
     ) })
@@ -182,12 +183,12 @@ function SettingsPage({ isSecurity }) {
   ]
 
   return (
-    <RecordsPage title={isSecurity ? 'Security settings' : 'System configuration'}
+    <RecordsPage title={isSecurity ? 'Security Settings' : 'System Configuration'}
       active={isSecurity ? 'Security Settings' : 'System Configuration'}
       description={isSecurity ? 'Manage account, session and trusted network policies.' : 'Manage organization, financial, communication and platform settings.'}
       query={query} setQuery={setQuery} searchLabel="Search settings" modal={modal} setModal={setModal}
-      actions={<><AdminButton disabled={!pending.length} onClick={() => { setDraft(saved); setNotice('Changes discarded.') }}>Discard changes</AdminButton>
-        <AdminButton primary icon={isSecurity ? 'shield' : 'settings'} disabled={!pending.length} onClick={isSecurity ? reviewSecurityPolicy : save}>{isSecurity ? 'Save security policy' : 'Save configuration'}</AdminButton></>}>
+      actions={<><AdminButton disabled={!pending.length} onClick={() => { setDraft(saved); setNotice('Changes discarded.') }}>Discard Changes</AdminButton>
+        <AdminButton primary icon={isSecurity ? 'shield' : 'settings'} disabled={!pending.length} onClick={isSecurity ? reviewSecurityPolicy : save}>{isSecurity ? 'Save Security Policy' : 'Save Configuration'}</AdminButton></>}>
       {notice && <p role="status" className="settings-notice">{notice}</p>}
       <Metrics items={summary} />
       {!visible.some((column) => column.length) && <p className="settings-notice">No settings match your search.</p>}
@@ -196,7 +197,7 @@ function SettingsPage({ isSecurity }) {
           <div className="settings-column" key={index}>
             {column.map(([title, subtitle, groups, summaryType]) => (
               <section className="card settings-panel" key={title} aria-label={title}>
-                <h2>{title}</h2><p className="records-caption">{subtitle}</p>
+                <h2>{titleCase(title)}</h2><p className="records-caption">{subtitle}</p>
                 {summaryType === 'maintenance' && <SettingsSummary type={summaryType} />}
                 {groups.map((group) => {
                   const fields = fieldsFor(group)

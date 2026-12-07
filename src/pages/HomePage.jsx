@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import { privacyUrl, termsUrl } from './LegalPage.jsx'
 import { useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
@@ -36,7 +37,7 @@ function SectionHeading({ badge, title, children }) {
   return (
     <div className="section-heading">
       <span className="badge">{badge}</span>
-      <h2>{title}</h2>
+      <h2>{titleCase(title)}</h2>
       <p>{children}</p>
     </div>
   )
@@ -48,7 +49,7 @@ function Reporting() {
       <div className="container">
         <div className="section-heading centered">
           <span className="badge">Real-time reporting</span>
-          <h2 id="report-title">Move from records to answers before month-end.</h2>
+          <h2 id="report-title">Move from Records to Answers Before Month-End.</h2>
           <p>Compare periods and drill into the operational details behind every number.</p>
         </div>
         <div className="report-grid">
@@ -83,8 +84,8 @@ export default function HomePage() {
   }
   const accountButtons = (signInLabel = 'Sign in') => (
     <div className="actions">
-      <a className="button primary" href={signUpUrl}>Get started <Icon name="arrow" /></a>
-      <a className="button secondary" href={signInUrl}>{signInLabel === 'Sign in securely' && <Icon name="lock" />}{signInLabel}</a>
+      <a className="button primary" href={signUpUrl}>Get Started <Icon name="arrow" /></a>
+      <a className="button secondary" href={signInUrl}>{signInLabel === 'Sign in securely' && <Icon name="lock" />}{signInLabel === 'Sign in securely' ? 'Sign In Securely' : 'Sign In'}</a>
     </div>
   )
 
@@ -96,7 +97,7 @@ export default function HomePage() {
           <div className="container hero-layout">
             <div className="hero-copy">
               <span className="badge">One connected business system</span>
-              <h1>Run every part of your business with clarity.</h1>
+              <h1>Run Every Part of Your Business with Clarity.</h1>
               <p>A secure platform for sales, purchases, inventory, expenses, customers, reporting and analytics—built for disciplined growth in Rwanda.</p>
               {accountButtons('Sign in securely')}
               <small className="hero-note">Role-based access · Audit-ready records · Encrypted backups</small>
@@ -125,14 +126,14 @@ export default function HomePage() {
 
         <section className="section modules" id="platform">
           <div className="container">
-            <SectionHeading badge="Integrated modules" title="One operating picture. No disconnected spreadsheets.">
+            <SectionHeading badge="Integrated modules" title="One Operating Picture. No Disconnected Spreadsheets.">
               Every module shares customers, products, suppliers, approvals and financial logic.
             </SectionHeading>
             <div className="four-column">
               {modules.map(([name, description, icon]) => (
                 <article className="card module-card" key={name}>
                   <span className="module-icon"><Icon name={icon} /></span>
-                  <h3>{name}</h3><p>{description}</p>
+                  <h3>{titleCase(name)}</h3><p>{description}</p>
                 </article>
               ))}
             </div>
@@ -141,7 +142,7 @@ export default function HomePage() {
 
         <section className="section" id="solutions">
           <div className="container">
-            <SectionHeading badge="Connected operations" title="From customer order to cash—with control at every step.">
+            <SectionHeading badge="Connected operations" title="From Customer Order to Cash—with Control at Every Step.">
               Standardize the work that drives performance while keeping exception visibility.
             </SectionHeading>
             <ol className="four-column workflow">
@@ -160,7 +161,7 @@ export default function HomePage() {
 
         <section className="section">
           <div className="container">
-            <SectionHeading badge="Better management" title="Control today. Build tomorrow’s capacity.">
+            <SectionHeading badge="Better management" title="Control Today. Build Tomorrow’s Capacity.">
               Designed around measurable business outcomes—not software for its own sake.
             </SectionHeading>
             <ol className="four-column outcomes">
@@ -174,7 +175,7 @@ export default function HomePage() {
         <section className="section dark security" id="security">
           <div className="container security-grid">
             <div>
-              <SectionHeading badge="Security by design" title="The right access for every responsibility.">
+              <SectionHeading badge="Security by design" title="The Right Access for Every Responsibility.">
                 Define roles, approval powers and module permissions with a clear audit trail.
               </SectionHeading>
               <ul className="security-features">
@@ -193,7 +194,7 @@ export default function HomePage() {
           <div className="container partnership-grid">
             <img src={import.meta.env.BASE_URL + 'images/partnership.jpg'} alt="Business and university colleagues meeting around a table" loading="lazy" />
             <div>
-              <SectionHeading badge="Industry × Academia" title="Built through practical collaboration.">
+              <SectionHeading badge="Industry × Academia" title="Built through Practical Collaboration.">
                 T-Kay Investment Ltd brings operational insight. Adventist University of Central Africa contributes technology, research and capacity development.
               </SectionHeading>
               <div className="partners">
@@ -206,7 +207,7 @@ export default function HomePage() {
 
         <section className="section final-cta">
           <div className="container">
-            <h2>A clearer way to run the business starts here.</h2>
+            <h2>A Clearer Way to Run the Business Starts Here.</h2>
             <p>Bring operations, accountability and insight into one secure platform.</p>
             {accountButtons()}
           </div>
@@ -218,8 +219,8 @@ export default function HomePage() {
           <div className="footer-main">
             <Brand />
             <nav aria-label="Footer navigation">
-              {navigation.filter(([, href]) => href !== '#solutions').map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-              <button type="button" onClick={() => openDialog('Help centre')}>Help centre</button>
+              {navigation.filter(([, href]) => href !== '#solutions').map(([label, href]) => <a key={href} href={href}>{titleCase(label)}</a>)}
+              <button type="button" onClick={() => openDialog('Help centre')}>Help Centre</button>
               <a href={privacyUrl}>Privacy</a>
               <a href={termsUrl}>Terms</a>
             </nav>
@@ -229,7 +230,7 @@ export default function HomePage() {
       </footer>
 
       <dialog ref={dialog} aria-labelledby="dialog-title">
-        <h2 id="dialog-title">{dialogTitle}</h2>
+        <h2 id="dialog-title">{titleCase(dialogTitle)}</h2>
         <p>This page will be available in a future update.</p>
         <form method="dialog"><button className="button primary" autoFocus>Close</button></form>
       </dialog>

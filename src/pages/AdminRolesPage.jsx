@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { AdminButton, AdminSidebar, AdminTop } from '../components/AdminShell.jsx'
@@ -46,26 +47,26 @@ function RoleForm({ title, role, onSubmit, onClose }) {
     <AdminActionForm id="role-dialog-title" title={title} description="Start from a secure template, then refine module access after creation."
       label={title} icon="shield" onSubmit={onSubmit} onClose={onClose} actionsAtTop note="Required fields are marked with *.">
       <div className="admin-action-fields">
-        <h3>Role definition</h3>
-        <label className="setting-field">Role name *<input name="roleName" placeholder="e.g. Regional Finance Reviewer" defaultValue={role ? role.name + ' copy' : ''} onChange={(event) => event.currentTarget.setCustomValidity('')} required /></label>
+        <h3>Role Definition</h3>
+        <label className="setting-field">Role Name *<input name="roleName" placeholder="e.g. Regional Finance Reviewer" defaultValue={role ? role.name + ' copy' : ''} onChange={(event) => event.currentTarget.setCustomValidity('')} required /></label>
         <label className="setting-field">Description *<textarea name="description" rows={3} placeholder="Describe responsibilities and intended users" defaultValue={role?.description} required /></label>
       </div>
       <div className="admin-action-fields">
-        <h3>Base permissions</h3>
-        <label className="setting-field">Permission template *
+        <h3>Base Permissions</h3>
+        <label className="setting-field">Permission Template *
           <select name="template" value={template} onChange={(event) => {
             const value = event.target.value
             setTemplate(value)
             setSelected(value === 'Copy source role' ? modules.filter((module) => role.permissions[module].length) : templates[value])
           }}>
-            {role && <option>Copy source role</option>}
+            {role && <option value="Copy source role">Copy Source Role</option>}
             {Object.entries(templates).map(([name, access]) => <option key={name} value={name}>{name}{access.length ? ' · Read-only ' + access.join(' and ') : ''}</option>)}
           </select>
         </label>
         <div className="admin-action-banner"><Icon name="shield" /><div><strong>Least privilege recommended</strong><p>Only add Create, Edit, Delete or Approve capabilities required for this role.</p></div></div>
       </div>
       <div className="admin-action-fields">
-        <h3>Initial module access</h3>
+        <h3>Initial Module Access</h3>
         <div className="actions">{modules.map((module) => (
           <label className="admin-action-check" key={module}><input type="checkbox" name="modules" value={module} checked={selected.includes(module)} onChange={() => setSelected((current) => current.includes(module) ? current.filter((item) => item !== module) : [...current, module])} />{module}</label>
         ))}</div>
@@ -90,7 +91,7 @@ export default function AdminRolesPage() {
   const results = roles.filter(({ name, description }) => (name + ' ' + description).toLowerCase().includes(query.trim().toLowerCase()))
   const displayed = expanded || query.trim() ? results : results.slice(0, 6)
 
-  useEffect(() => { document.title = 'Roles & permissions | T-Kay Investment Ltd' }, [])
+  useEffect(() => { document.title = 'Roles & Permissions | T-Kay Investment Ltd' }, [])
 
   useEffect(() => {
     if (dialogTitle && !dialog.current.open) dialog.current.showModal()
@@ -157,14 +158,14 @@ export default function AdminRolesPage() {
           <label className="admin-search"><Icon name="search" /><input aria-label="Search roles" placeholder="Search roles…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
         </AdminTop>
         <div className="admin-heading">
-          <div><h1>Roles &amp; permissions</h1><p>Define controlled access patterns and approval authority across the platform.</p></div>
-          <AdminButton primary icon="userAdd" onClick={() => openDialog('Create role')}>Create role</AdminButton>
+          <div><h1>Roles &amp; Permissions</h1><p>Define controlled access patterns and approval authority across the platform.</p></div>
+          <AdminButton primary icon="userAdd" onClick={() => openDialog('Create role')}>Create Role</AdminButton>
         </div>
 
         <div className="admin-roles-grid">
           <section className="card admin-roles-panel" aria-labelledby="role-directory-title">
             <div className="admin-directory-heading">
-              <div><h2 id="role-directory-title">Role directory</h2><p>{roles.length} roles · {roles.filter((item) => item.custom).length} custom</p></div>
+              <div><h2 id="role-directory-title">Role Directory</h2><p>{roles.length} roles · {roles.filter((item) => item.custom).length} custom</p></div>
               <AdminButton icon="search" aria-label="Search role directory" onClick={() => search.current.focus()} />
             </div>
             <label className="admin-search role-directory-search"><Icon name="search" /><input ref={search} aria-label="Find a role" placeholder="Find a role…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
@@ -181,7 +182,7 @@ export default function AdminRolesPage() {
             {!displayed.length && <p>No roles match your search.</p>}
             {!query.trim() && roles.length > 6 && (
               <button type="button" className="text-button role-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-                {expanded ? 'Show fewer roles' : `View ${roles.length - 6} more roles`}
+                {expanded ? 'Show Fewer Roles' : `View ${roles.length - 6} more roles`}
               </button>
             )}
           </section>
@@ -191,8 +192,8 @@ export default function AdminRolesPage() {
               <div className="admin-directory-heading">
                 <div><h2 id="current-role-title">{role.name}</h2><p>{role.description || 'Manage this role’s module permissions.'}</p></div>
                 <div className="actions">
-                  <AdminButton onClick={() => openDialog('Duplicate role')}>Duplicate role</AdminButton>
-                  <AdminButton primary onClick={savePermissions} disabled={!drafts[selectedId]}>Save changes</AdminButton>
+                  <AdminButton onClick={() => openDialog('Duplicate role')}>Duplicate Role</AdminButton>
+                  <AdminButton primary onClick={savePermissions} disabled={!drafts[selectedId]}>Save Changes</AdminButton>
                 </div>
               </div>
               <dl className="role-metadata">
@@ -205,7 +206,7 @@ export default function AdminRolesPage() {
             </section>
 
             <section className="card admin-roles-panel" aria-labelledby="matrix-title">
-              <div className="admin-directory-heading"><div><h2 id="matrix-title">Module permission matrix</h2><p>Effective capabilities for users assigned to {role.name}</p></div></div>
+              <div className="admin-directory-heading"><div><h2 id="matrix-title">Module Permission Matrix</h2><p>Effective capabilities for users assigned to {role.name}</p></div></div>
               <div className="admin-table role-matrix" tabIndex={0} role="region" aria-label="Module permission matrix">
                 <table>
                   <thead><tr><th scope="col">Module</th>{actions.map((action) => <th scope="col" key={action}>{action}</th>)}</tr></thead>
@@ -230,7 +231,7 @@ export default function AdminRolesPage() {
 
       <dialog ref={dialog} className={editingRole ? 'admin-action-dialog' : undefined} aria-labelledby="role-dialog-title" onClose={() => setDialogTitle('')}>
         {editingRole ? <RoleForm key={dialogTitle + role.id} title={dialogTitle} role={dialogTitle === 'Duplicate role' ? role : null} onSubmit={addRole} onClose={() => dialog.current.close()} /> : <>
-          <h2 id="role-dialog-title">{dialogTitle}</h2>
+          <h2 id="role-dialog-title">{titleCase(dialogTitle)}</h2>
           <p>{dialogTitle === 'Notifications' ? 'You have no demo notifications.' : 'This feature is pending integration.'}</p>
           <form method="dialog"><button className="button secondary">Close</button></form>
         </>}

@@ -1,3 +1,4 @@
+import { titleCase } from '../utils/titleCase.js'
 import { useEffect } from 'react'
 import { Brand } from '../components/PageHeader.jsx'
 import { privacy, terms } from './legalContent.js'
@@ -11,7 +12,7 @@ export default function LegalPage({ policy }) {
   const { title, intro, sections } = isPrivacy ? privacy : terms
 
   useEffect(() => {
-    document.title = title + ' | T-Kay Investment Ltd'
+    document.title = titleCase(title) + ' | T-Kay Investment Ltd'
   }, [title])
 
   return (
@@ -23,19 +24,19 @@ export default function LegalPage({ policy }) {
       </header>
       <main className="container legal-main">
         <article className="card legal-card">
-          <h1>{title}</h1>
+          <h1>{titleCase(title)}</h1>
           <p className="legal-date">Draft · <time dateTime="2026-12-01">1 December 2026</time></p>
           <p>{intro}</p>
           <nav className="legal-contents" aria-label="On this page">
             <ul>
               {sections.map(([heading], index) => (
-                <li key={heading}><a href={`#section-${index + 1}`}>{heading}</a></li>
+                <li key={heading}><a href={`#section-${index + 1}`}>{titleCase(heading)}</a></li>
               ))}
             </ul>
           </nav>
           {sections.map(([heading, body], index) => (
             <section key={heading} id={`section-${index + 1}`}>
-              <h2>{heading}</h2>
+              <h2>{titleCase(heading)}</h2>
               <p>{body}</p>
             </section>
           ))}
@@ -44,8 +45,8 @@ export default function LegalPage({ policy }) {
           )}
         </article>
         <nav aria-label="Legal navigation">
-          <a href={isPrivacy ? termsUrl : privacyUrl}>{isPrivacy ? 'Terms of use' : 'Privacy policy'}</a>
-          <a href={import.meta.env.BASE_URL}>Back to homepage</a>
+          <a href={isPrivacy ? termsUrl : privacyUrl}>{isPrivacy ? 'Terms of Use' : 'Privacy Policy'}</a>
+          <a href={import.meta.env.BASE_URL}>Back to Homepage</a>
         </nav>
       </main>
     </>

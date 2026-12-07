@@ -13,7 +13,7 @@ export default function StaffSidebar() {
       <Brand href={import.meta.env.BASE_URL} />
       <div className="signin-intro">
         <span>Integrated business management</span>
-        <h2>One secure view of the business you are building.</h2>
+        <h2>One Secure View of the Business You Are Building.</h2>
         <p>Access sales, inventory, finance and decision-ready insight through a platform designed for accountable growth.</p>
         <ul>{benefits.map((benefit) => <li key={benefit}><Icon name="check" />{benefit}</li>)}</ul>
       </div>

@@ -30,7 +30,7 @@ export default function ResetPasswordCard({ onComplete }) {
   return (
     <section className="card signin-card recovery-card" aria-labelledby="reset-title">
       <span className="signin-role-icon"><Icon name="lock" /></span>
-      <h1 id="reset-title" tabIndex={-1} ref={title}>Set a new password</h1>
+      <h1 id="reset-title" tabIndex={-1} ref={title}>Set a New Password</h1>
       <p>Choose a unique password for your staff account. This screen previews the form shown after a reset link is verified.</p>
       <form onSubmit={handleSubmit}>
         <PasswordInput id="new-password" label="New password" />
@@ -39,9 +39,9 @@ export default function ResetPasswordCard({ onComplete }) {
           <label><input type="checkbox" name="revokeSessions" defaultChecked /> Sign out all other sessions and revoke trusted devices</label>
         </div>
         <p className="reset-note">Recommended if you suspect someone else has accessed your account.</p>
-        <button className="button signin-submit" type="submit">Reset password</button>
+        <button className="button signin-submit" type="submit">Reset Password</button>
       </form>
-      <a className="text-button recovery-back" href={signInUrl}><Icon name="back" /> Back to sign-in</a>
+      <a className="text-button recovery-back" href={signInUrl}><Icon name="back" /> Back to Sign-in</a>
     </section>
   )
 }

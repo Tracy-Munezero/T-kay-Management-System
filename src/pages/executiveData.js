@@ -42,7 +42,7 @@ export const statement = [
 ]
 export const dashboards = {
   overview: {
-    title: 'Executive overview', description: 'Enterprise performance at a glance across revenue, operations, cash, and supply.',
+    title: 'Executive Overview', description: 'Enterprise performance at a glance across revenue, operations, cash, and supply.',
     period: 'FY 2026 · YTD',
     metrics: [
       ['Revenue', '$48.6M', '+8.4%', 'YTD · 102% of plan'], ['Gross margin', '42.8%', '+1.6 pts', 'Target 41.5%'],
@@ -54,7 +54,7 @@ export const dashboards = {
     bars: ['Performance by business unit', 'Revenue contribution and plan attainment', [['North', 86], ['Europe', 64], ['APAC', 48], ['Digital', 72], ['Services', 39]], 'North America · 108% of plan'],
   },
   sales: {
-    title: 'Sales analytics', context: 'Commercial / Sales', description: 'Revenue performance, customer momentum, and forward-looking pipeline coverage.',
+    title: 'Sales Analytics', context: 'Commercial / Sales', description: 'Revenue performance, customer momentum, and forward-looking pipeline coverage.',
     period: 'Q3 FY 2026',
     metrics: [
       ['Revenue', '$14.9M', '+9.1%', 'Q3 recognized'], ['Orders', '4,862', '+6.4%', '382 this week'],
@@ -65,7 +65,7 @@ export const dashboards = {
     bars: ['Sales by region', 'Quarter revenue index', [['NA', 92], ['EMEA', 68], ['APAC', 77], ['LATAM', 49]], 'APAC growth leads · +18.2%'],
   },
   procurement: {
-    title: 'Procurement performance', context: 'Operations / Procurement', description: 'Spend efficiency, supplier reliability, and purchase-order execution.',
+    title: 'Procurement Performance', context: 'Operations / Procurement', description: 'Spend efficiency, supplier reliability, and purchase-order execution.',
     period: 'FY 2026 · YTD',
     metrics: [
       ['Total spend', '$32.7M', '+4.8%', '74% contracted', 'blue'], ['Realized savings', '$2.46M', '112%', 'Of annual target'],
@@ -76,7 +76,7 @@ export const dashboards = {
     bars: ['Spend by category', 'YTD category distribution', [['Raw', 92], ['Logistics', 73], ['IT', 56], ['MRO', 47], ['Prof.', 35]], 'Raw materials · $12.4M · 38%'],
   },
   inventory: {
-    title: 'Inventory intelligence', context: 'Operations / Inventory', description: 'Balance availability, working capital, and warehouse capacity across the network.',
+    title: 'Inventory Intelligence', context: 'Operations / Inventory', description: 'Balance availability, working capital, and warehouse capacity across the network.',
     period: 'As of Sep 30',
     metrics: [
       ['Inventory value', '$14.8M', '−3.2%', '$0.5M released'], ['Inventory turnover', '6.1×', '+0.4×', 'Annualized'],
@@ -87,7 +87,7 @@ export const dashboards = {
     bars: ['Inventory by category', 'Relative book value', [['Raw', 96], ['WIP', 76], ['Finished', 58], ['MRO', 43], ['Other', 31]], 'Across 6,284 SKUs · $14.8M'],
   },
   finance: {
-    title: 'Financial performance', context: 'Finance / Performance', description: 'Profitability, budget performance, and cash movement for the consolidated group.',
+    title: 'Financial Performance', context: 'Finance / Performance', description: 'Profitability, budget performance, and cash movement for the consolidated group.',
     period: 'Sep 2026',
     metrics: [
       ['Revenue', '$48.6M', '+8.4%', 'YTD'], ['Gross profit', '$20.8M', '+12.6%', '42.8% margin'], ['Operating profit', '$7.6M', '+15.2%', '15.6% margin'],
