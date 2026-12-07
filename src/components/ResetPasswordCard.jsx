@@ -41,7 +41,7 @@ export default function ResetPasswordCard({ onComplete }) {
         <p className="reset-note">Recommended if you suspect someone else has accessed your account.</p>
         <button className="button signin-submit" type="submit">Reset Password</button>
       </form>
-      <a className="text-button recovery-back" href={signInUrl}><Icon name="back" /> Back to Sign-in</a>
+      <a className="text-button recovery-back" href={signInUrl}><Icon name="back" /> Back to Sign-In</a>
     </section>
   )
 }

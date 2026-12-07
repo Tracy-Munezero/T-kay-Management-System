@@ -2,7 +2,7 @@ import { titleCase } from '../utils/titleCase.js'
 import { useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
-import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
 import { Brand, procurementUrl } from '../components/PageHeader.jsx'
 import WorkspaceActions from '../components/WorkspaceActions.jsx'
@@ -405,8 +405,8 @@ export default function ProcurementWorkspace() {
   function orderActions(item) {
     const shipment = deliveries.find(({ orderId }) => orderId === item.id)
     const request = approvals.find(({ orderId, status }) => orderId === item.id && status === 'Pending')
+    if (!shipment && !request && !['Draft', 'Approved'].includes(item.status)) return null
     return <WorkspaceActions id={item.id} label={item.id}>
-      <a href={href('orders', item.id)}>View</a>
       {shipment && <a href={href('deliveries', shipment.id)}>Track Delivery</a>}
       {item.status === 'Draft' && <><button onClick={() => create('order', item)}>Edit</button><button onClick={() => submitOrder(item)}>Submit for Approval</button></>}
       {request && <button onClick={() => withdraw(request)}>Withdraw Request</button>}
@@ -470,11 +470,11 @@ export default function ProcurementWorkspace() {
     <div className="card sales-panel sales-directory">
       <Table label={title} headers={view === 'approvals' ? register.headers : [...register.headers, 'Actions']} rows={shown.map((item) => {
         const [reference, ...cells] = register.cells(item)
-        return [item.id, [<a className="sales-record-link" href={href(view, item.id)}>{reference}</a>, ...cells,
+        return [item.id, [<a data-row-details className="sales-record-link" href={href(view, item.id)}>{reference}</a>, ...cells,
           ...(view === 'orders' ? [orderActions(item)] : view === 'suppliers' ? [<WorkspaceActions id={item.id} label={item.name}>
-            <a href={href('suppliers', item.id)}>View</a><button onClick={() => create('supplier', item)}>Edit</button><button className="sales-delete" onClick={() => removeSupplier(item)}>Delete</button>
+            <button onClick={() => create('supplier', item)}>Edit</button><button className="sales-delete" onClick={() => removeSupplier(item)}>Delete</button>
           </WorkspaceActions>] : view === 'deliveries' ? [<WorkspaceActions id={item.id} label={item.id}>
-            <a href={href('deliveries', item.id)}>View</a><button onClick={() => updateEta(item)}>Update ETA</button>
+            <button onClick={() => updateEta(item)}>Update ETA</button>
             {item.flag === 'Late' && <button disabled={item.escalated} onClick={() => escalate(item)}>Escalate</button>}
           </WorkspaceActions>] : []),
         ], selectedApproval?.id === item.id]
@@ -502,7 +502,13 @@ export default function ProcurementWorkspace() {
       <header className="sales-header admin-top">
         <div><small>Procurement Team / {titleCase(title)}</small><h1>{titleCase(heading)}</h1></div>
         <div className="actions">
-          {!detail && !orderForm && view !== 'settings' && <Search label="Search workspace" value={query} onChange={(value) => { setQuery(value); setPage(1) }} />}
+          <WorkspaceSearch entries={[...sections.map(([id, label]) => ({ label: titleCase(label), url: href(id) })), { label: 'Profile & Settings', url: href('settings') },
+            ...suppliers.map((item) => ({ label: item.name, context: item.id + ' · ' + item.contact, url: href('suppliers', item.id) })),
+            ...orders.map((item) => ({ label: item.id, context: supplierName(item.supplierId) + ' · ' + item.status, url: href('orders', item.id) })),
+            ...deliveries.map((item) => ({ label: item.id, context: item.orderId + ' · ' + supplierName(orderFor(item.orderId)?.supplierId), url: href('deliveries', item.id) })),
+            ...approvals.map((item) => ({ label: item.id, context: item.orderId + ' · ' + item.assignee, url: href('approvals', item.id) })),
+          ]} />
+          <AdminButton icon="bell" aria-label="Notifications" aria-haspopup="dialog" onClick={() => setEditor({ title: 'Notifications', kind: 'notifications' })} />
           <a className="sales-identity" href={href('settings')}><strong>{profile.firstName} {profile.lastName}</strong><small>Procurement officer</small></a>
         </div>
       </header>
@@ -533,7 +539,7 @@ export default function ProcurementWorkspace() {
               <Panel title="Expected Receipts & Recent POs">
                 <Table label="Recent purchase orders" headers={['Purchase order', 'Supplier', 'Expected', 'Value · RWF', 'Status']} rows={orders
                   .filter((item) => matchStatus(item, status) && orderCells(item).join(' ').toLowerCase().includes(query.trim().toLowerCase())).slice(0, 7)
-                  .map((item) => [item.id, [<a className="sales-record-link" href={href('orders', item.id)}>{item.id}</a>, supplierName(item.supplierId), date(item.expected), money(item.amount), item.status]])} />
+                  .map((item) => [item.id, [<a data-row-details className="sales-record-link" href={href('orders', item.id)}>{item.id}</a>, supplierName(item.supplierId), date(item.expected), money(item.amount), item.status]])} />
               </Panel>
               <Panel title="Supplier Performance" note="Rolling 90 days">{suppliersSample.slice(0, 2).map((item) => <div key={item.id}>
                 <div className="sales-target"><strong>{item.name}</strong><strong>{item.performance}% on time</strong></div>
@@ -573,7 +579,7 @@ export default function ProcurementWorkspace() {
           <Panel title="Supplier Details"><EventDetails labels={[...register.headers, 'TIN', 'Email', 'Address', 'Lead time']}
             values={[...supplierCells(supplierDetail), supplierDetail.tin || '—', supplierDetail.email || '—', supplierDetail.address || '—',
               supplierDetail.leadTime ? supplierDetail.leadTime + ' working days' : '—']} /></Panel>
-          <Panel title="Linked Purchase Orders"><Table label="Linked purchase orders" headers={registers.orders.headers} rows={orders.filter(({ supplierId }) => supplierId === supplierDetail.id).map((item) => [item.id, [<a className="sales-record-link" href={href('orders', item.id)}>{item.id}</a>, ...orderCells(item).slice(1)]])} /></Panel>
+          <Panel title="Linked Purchase Orders"><Table label="Linked purchase orders" headers={registers.orders.headers} rows={orders.filter(({ supplierId }) => supplierId === supplierDetail.id).map((item) => [item.id, [<a data-row-details className="sales-record-link" href={href('orders', item.id)}>{item.id}</a>, ...orderCells(item).slice(1)]])} /></Panel>
         </>}
         {orderDetail && <PurchaseOrderDetail order={orderDetail} supplier={supplierFor(orderDetail.supplierId)}
           shipment={deliveries.find(({ orderId }) => orderId === orderDetail.id)}
@@ -604,7 +610,9 @@ export default function ProcurementWorkspace() {
       </div>
     </div>
     <dialog className="admin-action-dialog sales-quotation-dialog" ref={dialog} aria-labelledby="procurement-dialog-title" onClose={() => setEditor(null)}>
-      {editor && <ProcurementEditor editor={editor} suppliers={suppliers} onClose={close} onSave={save} />}
+      {editor?.kind === 'notifications' ? <div className="admin-action-form"><header className="user-editor-header"><h2 id="procurement-dialog-title">Notifications</h2><AdminButton aria-label="Close dialog" onClick={close}>✕</AdminButton></header><div className="user-editor-body">
+        <EventDetails labels={['Pending approvals', 'Late shipments']} values={[pending.length, deliveries.filter(({ flag }) => flag === 'Late').length]} />
+      </div></div> : editor && <ProcurementEditor editor={editor} suppliers={suppliers} onClose={close} onSave={save} />}
     </dialog>
   </main>
 }

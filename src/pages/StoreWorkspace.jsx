@@ -2,7 +2,7 @@ import { titleCase } from '../utils/titleCase.js'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
-import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
 import { Brand, storeUrl } from '../components/PageHeader.jsx'
 import WorkspaceActions from '../components/WorkspaceActions.jsx'
@@ -79,13 +79,13 @@ function WarehouseDetails({ warehouse, products, receipts, dispatches, movements
             const zoneId = item.bin.split('-')[0]
             const zone = zones.find(([label]) => label.startsWith('Zone ' + zoneId + ' ·'))
             const utilization = warehouse.binOccupancy?.[item.bin] ?? (zone ? Math.round(100 * zone[1] / zone[2]) : null)
-            return [item.id, [zoneId + ' · ' + item.bin, <a className="sales-record-link" href={link('inventory', item.id)}>{item.sku} · {item.product}</a>,
+            return [item.id, [zoneId + ' · ' + item.bin, <a data-row-details className="sales-record-link" href={link('inventory', item.id)}>{item.sku} · {item.product}</a>,
             item.onHand + ' ' + item.unit, item.reserved, item.available, utilization == null ? '—' : utilization + '%']]
           })} /></Panel>
         <Panel title="Receiving & Dispatch Tasks"><Table label="Warehouse tasks"
           headers={['Task / reference', 'Quantity', 'Scheduled', 'Assigned to', 'Status']}
           rows={tasks.map(([item, task, quantity, status]) => [task + item.id, [
-            <a className="sales-record-link" href={link('fulfillment', item.id)}>{titleCase(task)} · {item.id}</a>,
+            <a data-row-details className="sales-record-link" href={link('fulfillment', item.id)}>{titleCase(task)} · {item.id}</a>,
             number(quantity) + ' units', date(item.date) + (item.time ? ' · ' + item.time : ''), item.assignee || '—', status,
           ]])} /></Panel>
       </div>
@@ -116,43 +116,6 @@ function WarehouseDetails({ warehouse, products, receipts, dispatches, movements
       <AdminButton onClick={() => onOpen('schedule')}>Schedule Count</AdminButton>
     </div>
   </>
-}
-
-function StoreSearch({ entries, route }) {
-  const [term, setTerm] = useState('')
-  const root = useRef(null)
-  const input = useRef(null)
-  const normalized = term.trim().toLowerCase()
-  const matches = normalized ? entries.filter(({ label, context }) => (label + ' ' + context).toLowerCase().includes(normalized)).slice(0, 8) : []
-
-  useEffect(() => { setTerm('') }, [route])
-  useEffect(() => {
-    function shortcut(event) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
-        event.preventDefault()
-        input.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', shortcut)
-    return () => window.removeEventListener('keydown', shortcut)
-  }, [])
-
-  return <div className="store-workspace-search" ref={root} onBlur={(event) => {
-    if (!root.current.contains(event.relatedTarget)) setTerm('')
-  }} onKeyDown={(event) => {
-    if (event.key === 'Escape') { setTerm(''); input.current.focus() }
-  }}>
-    <label className="admin-search">
-      <Icon name="search" />
-      <input type="search" ref={input} aria-label="Search workspace" aria-controls={normalized ? 'store-search-results' : undefined}
-        placeholder="Search workspace…" value={term} onChange={(event) => setTerm(event.target.value)} />
-      <kbd aria-hidden="true">⌘ K</kbd>
-    </label>
-    {normalized && <div className="card store-search-results" id="store-search-results">
-      {matches.length ? matches.map(({ label, context, url }) => <a key={url} href={url} onClick={() => setTerm('')}><strong>{label}</strong><small>{context}</small></a>)
-        : <p className="records-caption" role="status">No workspace results.</p>}
-    </div>}
-  </div>
 }
 
 function Occupancy({ warehouse, zones }) {
@@ -616,18 +579,16 @@ export default function StoreWorkspace() {
   }
   const movementPreview = movementDetail || movements.find(({ id }) => id === 'MOV-RW-0415') || movements[0]
   const selectedCount = countDetail || counts.find(({ status }) => status === 'Draft') || counts[0]
-  const receiptMenu = (item) => <WorkspaceActions id={item.id} label={item.id}>
-    <a href={link('fulfillment', item.id)}>View</a>
-    {receiptStatus(item) !== 'Received' && <button type="button" onClick={() => open('receive', item)}>Record Receipt</button>}
+  const receiptMenu = (item) => receiptStatus(item) !== 'Received' && <WorkspaceActions id={item.id} label={item.id}>
+    <button type="button" onClick={() => open('receive', item)}>Record Receipt</button>
   </WorkspaceActions>
-  const dispatchMenu = (item) => <WorkspaceActions id={item.id} label={item.id}>
-    <a href={link('fulfillment', item.id)}>View</a>
+  const dispatchMenu = (item) => item.lines.some((line) => line.dispatched < line.ordered) && <WorkspaceActions id={item.id} label={item.id}>
     {item.lines.some((line) => line.picked < line.ordered) && <button type="button" onClick={() => open('pick', item)}>Update Pick</button>}
     {item.lines.some((line) => line.dispatched < line.picked) && <button type="button" onClick={() => open('dispatch', item)}>Record Dispatch</button>}
   </WorkspaceActions>
   const action = view === 'fulfillment' ? ['receive', 'Receive purchase order'] : view === 'counts' ? ['schedule', 'Schedule cycle count']
     : view === 'movements' ? ['movement', 'Record stock movement'] : null
-  const hasActions = ['inventory', 'counts', 'fulfillment'].includes(view)
+  const hasActions = ['inventory', 'fulfillment'].includes(view)
   const filterNames = { warehouse: 'Warehouse', location: 'Location', status: 'Status', category: 'Category', date: 'Date', actor: 'Assigned user' }
   const filterPlaceholders = { warehouse: 'All warehouses', location: 'All locations', status: 'All statuses', category: 'All categories', date: 'All dates', actor: 'Assigned user' }
   const fulfillmentItem = receiptDetail || dispatchDetail
@@ -666,7 +627,7 @@ export default function StoreWorkspace() {
     </aside>
     <div className="sales-main">
       <header className="sales-header admin-top"><div><small>Store Manager / {titleCase(title)}</small><h1>{titleCase(heading)}</h1></div>
-        <div className="actions"><StoreSearch entries={searchEntries} route={route} />
+        <div className="actions"><WorkspaceSearch entries={searchEntries} route={route} />
           <AdminButton icon="bell" aria-label={'Notifications · ' + notifications.length + ' alerts'} title="Notifications" aria-haspopup="dialog"
             onClick={() => notificationsDialog.current.showModal()} />
           <a className="sales-identity" href={link('settings')}><strong>{profile.firstName} {profile.lastName}</strong><small>Kigali warehouse manager</small></a></div>
@@ -684,7 +645,7 @@ export default function StoreWorkspace() {
         {view === 'overview' && <>
           <div className="sales-dashboard-grid">
             <div><MovementChart /><Panel title="Dispatch Queue"><Table label="Dispatch queue" headers={['Order', 'Customer', 'Delivery', 'Pick status']}
-              rows={dispatches.map((item) => [item.id, [<a className="sales-record-link" href={link('fulfillment', item.id)}>{item.id}</a>, item.customer, date(item.date), dispatchStatus(item)]])} /></Panel></div>
+              rows={dispatches.map((item) => [item.id, [<a data-row-details className="sales-record-link" href={link('fulfillment', item.id)}>{item.id}</a>, item.customer, date(item.date), dispatchStatus(item)]])} /></Panel></div>
             <div>
               <Panel title="Warehouse Occupancy">{storeLocations.map((warehouse) => <Occupancy key={warehouse.id} warehouse={warehouse} />)}</Panel>
               <Panel title="Discrepancies & Low Stock"><ul className="sales-stock">
@@ -717,10 +678,9 @@ export default function StoreWorkspace() {
             <Table label={title} headers={hasActions ? [...register.headers, 'Actions'] : register.headers} rows={visibleRows.map((item) => {
               const [label, ...cells] = register.cells(item)
               if (view === 'inventory') cells[cells.length - 1] = <span data-stock-status={stockStatus(item)}>{stockStatus(item)}</span>
-              return [item.id, [<a className="sales-record-link" href={link(view, item.id)}>{titleCase(label)}</a>, ...cells,
-              ...(view === 'inventory' ? [<WorkspaceActions id={item.id} label={item.sku}><a href={link(view, item.id)}>View</a><a href={link(view, item.id) + '/update'}>Update Record</a></WorkspaceActions>]
-                : view === 'counts' ? [<WorkspaceActions id={item.id} label={item.id}><a href={link(view, item.id)}>{['Scheduled', 'Draft'].includes(item.status) ? 'Open Count' : 'View History'}</a></WorkspaceActions>]
-                  : view === 'fulfillment' ? [tab === 'dispatches' ? dispatchMenu(item) : receiptMenu(item)] : []),
+              return [item.id, [<a data-row-details className="sales-record-link" href={link(view, item.id)}>{titleCase(label)}</a>, ...cells,
+              ...(view === 'inventory' ? [<WorkspaceActions id={item.id} label={item.sku}><a href={link(view, item.id) + '/update'}>Update Record</a></WorkspaceActions>]
+                : view === 'fulfillment' ? [tab === 'dispatches' ? dispatchMenu(item) : receiptMenu(item)] : []),
               ]]
             })} />
             <div className="admin-pagination"><small>Showing {visibleRows.length} of {rows.length} records · 25 per page</small><div className="actions">

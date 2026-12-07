@@ -80,7 +80,7 @@ h3 { font-size: var(--font-medium); }
 .brand-mark img { height: auto; object-fit: contain; }
 nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-tiny); }
 .site-header nav { gap: var(--space-large); font-size: var(--font-default); font-weight: 550; }
-nav a:hover, .site-footer nav button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.site-header nav a:hover, .site-footer nav :is(a, button):hover { opacity: 0.8; }
 .button {
   display: inline-flex;
   align-items: center;

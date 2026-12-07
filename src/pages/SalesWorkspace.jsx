@@ -3,7 +3,7 @@ import SalesActions from '../components/WorkspaceActions.jsx'
 import AccountSettings from '../components/AccountSettings.jsx'
 import { InventoryAvailabilityPage, SalesRegisters } from '../components/SalesRegisters.jsx'
 import { useEffect, useRef, useState } from 'react'
-import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
 import { Brand, salesUrl } from '../components/PageHeader.jsx'
 import Icon from '../components/Icon.jsx'
@@ -18,6 +18,7 @@ const sections = [
   ['invoices', 'Invoices', 'expenses'], ['inventory', 'Inventory availability', 'inventory'],
   ['settings', 'Account settings', 'settings'],
 ]
+const workspaceLink = (id) => salesUrl + '#' + id
 const creationPages = {
   'add-customer': { kind: 'customer', title: 'Add Customer', destination: 'customers', details: 'Customer details', description: 'Add a customer account and assign an account owner.', action: 'Save customer', notice: 'Customer added.' },
   'create-quotation': { kind: 'quotation', title: 'Create Quotation', destination: 'quotations', notice: 'Draft quotation created.' },
@@ -768,7 +769,6 @@ export default function SalesWorkspace() {
 
   function quotationActions(item) {
     return <SalesActions id={item.id} label={item.id}>
-      <button type="button" onClick={() => showQuote(item)}>View</button>
       {['Sent', 'Draft'].includes(item.status) && <button type="button" onClick={() => edit('quotation', item)}>Edit</button>}
       {item.status === 'Draft' && <button type="button" onClick={() => confirm('Send quotation', 'This marks the quotation as Sent in the preview.', () => {
         setQuotations((current) => current.map((quote) => quote.id === item.id ? { ...quote, status: 'Sent' } : quote))
@@ -798,7 +798,7 @@ export default function SalesWorkspace() {
   const currentPage = Math.min(page, pageCount)
   const shown = list.slice((currentPage - 1) * 25, currentPage * 25)
   const orderTable = (entries) => <Table label="Sales orders" headers={['Order', 'Customer', 'Total · RWF', 'Status']} rows={entries.map((item) => [item.id, [
-    <button type="button" className="user-name" onClick={() => showOrder(item)}>{item.id}</button>, name(item.customerId), money(item.amount), item.status,
+    <button type="button" data-row-details className="user-name" onClick={() => showOrder(item)}>{item.id}</button>, name(item.customerId), money(item.amount), item.status,
   ]])} />
   const followups = ['QT-RW-0148', 'QT-RW-0146', 'QT-RW-0145'].map((id) => quotations.find((item) => item.id === id))
   function viewInvoice(item, print = false) {
@@ -844,7 +844,14 @@ export default function SalesWorkspace() {
         <header className="sales-header admin-top">
           <div><small>Sales Team / {detailInventory ? 'Inventory Availability' : detailInvoice ? 'Invoices' : detailOrder ? 'Sales Orders' : detailCustomer ? 'Customers' : view === 'overview' ? 'Dashboard' : titleCase(label)}</small><h1>{titleCase(title)}</h1></div>
           <div className="actions">
-            {view !== 'settings' && !creationPage && !detailPage && <Search label="Search workspace" value={query} onChange={(value) => filter(setQuery, value)} />}
+            <WorkspaceSearch entries={[
+              ...sections.map(([id, label]) => ({ label: id === 'settings' ? 'Profile & Settings' : titleCase(label), url: workspaceLink(id) })),
+              ...customers.map((item) => ({ label: item.name, context: item.id + ' · ' + item.contact, url: workspaceLink('customers/' + item.id) })),
+              ...quotations.map((item) => ({ label: item.id, context: name(item.customerId) + ' · ' + item.status, url: workspaceLink('quotations'), onSelect: (event) => { event.preventDefault(); showQuote(item) } })),
+              ...orders.map((item) => ({ label: item.id, context: name(item.customerId) + ' · ' + item.status, url: workspaceLink('orders/' + item.id) })),
+              ...invoices.map((item) => ({ label: item.id, context: name(item.customerId) + ' · ' + item.status, url: workspaceLink('invoices/' + item.id) })),
+              ...inventorySample.map((item) => ({ label: item.sku + ' · ' + item.product, context: item.warehouse, url: workspaceLink('inventory/' + item.sku) })),
+            ]} />
             <AdminButton icon="bell" aria-label="Notifications" onClick={() => show('Notifications', ['Follow-ups', 'Stock alerts'], [followups.length, stock.length])} />
             <a className="sales-identity" href={salesUrl + '#settings'}><strong>{profile.firstName} {profile.lastName}</strong><small>Sales Manager</small></a>
           </div>
@@ -952,9 +959,11 @@ export default function SalesWorkspace() {
               </div>
               <div className="card sales-panel sales-directory">
                 <Table label={label} headers={[...(isCustomers ? customerHeaders : quoteHeaders), 'Actions']} rows={shown.map((item) => [item.id, [
-                  ...(isCustomers ? customerRow(item) : quoteRow(item)),
+                  isCustomers
+                    ? <a data-row-details href={salesUrl + '#customers/' + item.id}>{customerRow(item)[0]}</a>
+                    : <button data-row-details className="user-name" type="button" onClick={() => showQuote(item)}>{item.id}</button>,
+                  ...(isCustomers ? customerRow(item) : quoteRow(item)).slice(1),
                   isCustomers ? <SalesActions id={item.id} label={item.name}>
-                    <a href={salesUrl + '#customers/' + item.id}>View</a>
                     <button type="button" onClick={() => edit('customer', item)}>Edit</button>
                     <button type="button" className="sales-delete" onClick={() => deleteCustomer(item)}>Delete</button>
                   </SalesActions> : quotationActions(item),
@@ -967,13 +976,11 @@ export default function SalesWorkspace() {
           {view === 'settings' && <AccountSettings identity={salesIdentity} profile={profile} onSave={setProfile} />}
           {['orders', 'invoices', 'inventory'].includes(view) && <SalesRegisters key={view} view={view} query={query} setQuery={setQuery}
             customers={customers} orders={orders} invoices={invoices} selectedInventorySku={selectedInventorySku}
-            orderActions={(item) => <SalesActions id={item.id} label={item.id}>
-              <a href={salesUrl + '#orders/' + item.id}>View</a>
+            orderActions={(item) => (['Draft', 'Awaiting approval'].includes(item.status) || orderReady.some(({ id }) => id === item.id)) && <SalesActions id={item.id} label={item.id}>
               {['Draft', 'Awaiting approval'].includes(item.status) && <button type="button" onClick={() => edit('order', item)}>Edit</button>}
               {orderReady.some(({ id }) => id === item.id) && <button type="button" onClick={() => edit('invoice', item)}>Generate Invoice</button>}
             </SalesActions>}
             invoiceActions={(item) => <SalesActions id={item.id} label={item.id}>
-              <a href={salesUrl + '#invoices/' + item.id}>View</a>
               {item.status === 'Draft' ? <button type="button" onClick={() => issueInvoice(item)}>Issue Invoice</button> :
                 <button type="button" onClick={() => viewInvoice(item, true)}>Print / Save as PDF</button>}
               {['Issued', 'Partially paid', 'Overdue'].includes(item.status) && <button type="button" onClick={() => sendInvoice(item)}>Send Invoice</button>}

@@ -59,9 +59,9 @@
 .finance-tabs [aria-pressed="true"] { border-color: #159e92; font-weight: 700; }
 .finance-panel .finance-filters { margin: 0; }
 .finance-panel .admin-pagination { margin-top: 0.75rem; color: var(--muted); font-size: 0.75rem; }
-.finance-row-actions { gap: 0.35rem; }
-.finance-row-actions button, .finance-panel td .text-button { display: inline-flex; align-items: center; gap: 0.25rem; }
-.finance-row-actions svg, .finance-panel td svg { width: 0.86rem; height: 0.86rem; }
+.finance-panel td .text-button[data-row-details]:not(:has(svg)) { color: inherit; font-weight: inherit; }
+.finance-panel td .text-button { display: inline-flex; align-items: center; gap: 0.25rem; }
+.finance-panel td svg { width: 0.86rem; height: 0.86rem; }
 .finance-foot { margin-top: 0.75rem; }
 .finance-report-form { margin-top: 0.75rem; display: grid; gap: 0.65rem; }
 .finance-dialog { width: min(94vw, 48rem); }

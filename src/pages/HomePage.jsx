@@ -82,10 +82,10 @@ export default function HomePage() {
     setDialogTitle(title)
     dialog.current.showModal()
   }
-  const accountButtons = (signInLabel = 'Sign in') => (
+  const accountButtons = () => (
     <div className="actions">
       <a className="button primary" href={signUpUrl}>Get Started <Icon name="arrow" /></a>
-      <a className="button secondary" href={signInUrl}>{signInLabel === 'Sign in securely' && <Icon name="lock" />}{signInLabel === 'Sign in securely' ? 'Sign In Securely' : 'Sign In'}</a>
+      <a className="button secondary" href={signInUrl}>Sign In</a>
     </div>
   )
 
@@ -99,7 +99,7 @@ export default function HomePage() {
               <span className="badge">One connected business system</span>
               <h1>Run Every Part of Your Business with Clarity.</h1>
               <p>A secure platform for sales, purchases, inventory, expenses, customers, reporting and analytics—built for disciplined growth in Rwanda.</p>
-              {accountButtons('Sign in securely')}
+              {accountButtons()}
               <small className="hero-note">Role-based access · Audit-ready records · Encrypted backups</small>
             </div>
             <div className="hero-visual">

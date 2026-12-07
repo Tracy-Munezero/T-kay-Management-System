@@ -46,13 +46,20 @@ export function Metrics({ items }) {
   )
 }
 
+function openRowDetails(event) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  if (event.target.closest('a, button, input, select, textarea, label, summary, [contenteditable], [role="button"], [role="link"], [popover]')) return
+  if (window.getSelection()?.type === 'Range') return
+  event.currentTarget.querySelector('[data-row-details]')?.click()
+}
+
 export function Table({ label, headers, rows }) {
   return (
     <div className="admin-table records-table" tabIndex={0} role="region" aria-label={label}>
       <table>
         <thead><tr>{headers.map((name) => <th key={name || 'actions'} scope="col" aria-label={name || 'Actions'}>{titleCase(name)}</th>)}</tr></thead>
         <tbody>{rows.length ? rows.map(([id, cells, selected]) => (
-          <tr key={id} data-selected={selected || undefined}>{cells.map((cell, index) => <td key={index}>{cell}</td>)}</tr>
+          <tr key={id} onClick={openRowDetails} data-selected={selected || undefined}>{cells.map((cell, index) => <td key={index}>{cell}</td>)}</tr>
         )) : <tr><td colSpan={headers.length}>No records match these filters.</td></tr>}</tbody>
       </table>
     </div>
@@ -257,7 +264,7 @@ export function AccessLogsPage() {
         <Notice title="Suspicious Event Detected" danger>Sample alert. Eight failed attempts for Jean Bosco Mugisha from three IP addresses in 11 minutes.</Notice>
         <Table label="Authentication activity" headers={[...loginHeaders, '']} rows={filtered.map((event) => [
           event[0], [...event.slice(0, 5), <Badge value={event[5]} />, <Badge value={event[6]} />,
-            <AdminButton aria-label={`View event for ${event[1]} at ${event[0]}`} onClick={() => setModal({ title: 'Authentication Event', body: <EventDetails labels={loginHeaders} values={event} /> })}>
+            <AdminButton data-row-details aria-label={`View event for ${event[1]} at ${event[0]}`} onClick={() => setModal({ title: 'Authentication Event', body: <EventDetails labels={loginHeaders} values={event} /> })}>
               {event[6] === 'Critical' ? 'Investigate' : event[6] === 'High' ? 'Review' : 'View'}
             </AdminButton>],
         ])} />
@@ -324,7 +331,7 @@ export function AuditTrailPage() {
             ))}
           </div>
           <Table label="Chronological audit record" headers={auditHeaders} rows={filtered.map((row) => [row[6], [
-            row[0], row[1], <button className="text-button" type="button" aria-pressed={event?.[6] === row[6]} onClick={() => { setSelectedId(row[6]); setCopyStatus('') }}>{row[2]}</button>,
+            row[0], row[1], <button className="text-button audit-action" data-row-details type="button" aria-pressed={event?.[6] === row[6]} onClick={() => { setSelectedId(row[6]); setCopyStatus('') }}>{row[2]}</button>,
             row[3], row[4], <Badge value={row[5]} />,
           ], event?.[6] === row[6]])} />
           <div className="admin-pagination"><small>{filtered.length} sample events shown</small></div>

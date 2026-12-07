@@ -115,7 +115,7 @@ export function SalesRegisters({ view, query, setQuery, orders, invoices, custom
       </div>
       <div className="card sales-panel sales-directory">
         <Table label={isInventory ? 'Inventory availability' : isOrders ? 'Sales orders' : 'Invoices'} headers={isInventory ? headers : [...headers, 'Actions']} rows={shown.map((item) => [item.id ?? item.sku, [
-          <a className="sales-record-link" href={salesUrl + '#' + view + '/' + (item.id ?? item.sku)}>{cells(item)[0]}</a>,
+          <a data-row-details className="sales-record-link" href={salesUrl + '#' + view + '/' + (item.id ?? item.sku)}>{cells(item)[0]}</a>,
           ...cells(item).slice(1, isInventory ? -1 : undefined),
           ...(isInventory ? [<span data-stock-status={item.status}>{item.status}</span>] : []),
           ...(isInventory ? [] : [isOrders ? orderActions(item) : invoiceActions(item)]),

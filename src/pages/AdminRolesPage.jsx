@@ -154,9 +154,7 @@ export default function AdminRolesPage() {
     <main className="admin-layout">
       <AdminSidebar active="Roles & Permissions" onUnavailable={openDialog} />
       <div className="admin-content">
-        <AdminTop onNotifications={() => openDialog('Notifications')}>
-          <label className="admin-search"><Icon name="search" /><input aria-label="Search roles" placeholder="Search roles…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-        </AdminTop>
+        <AdminTop onNotifications={() => openDialog('Notifications')} />
         <div className="admin-heading">
           <div><h1>Roles &amp; Permissions</h1><p>Define controlled access patterns and approval authority across the platform.</p></div>
           <AdminButton primary icon="userAdd" onClick={() => openDialog('Create role')}>Create Role</AdminButton>

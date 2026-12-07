@@ -2,7 +2,7 @@ import { titleCase } from '../utils/titleCase.js'
 import { useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
 import AdminActionForm from '../components/AdminActionForm.jsx'
-import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
 import Icon from '../components/Icon.jsx'
 import WorkspaceActions from '../components/WorkspaceActions.jsx'
 import { Brand, financeUrl } from '../components/PageHeader.jsx'
@@ -13,6 +13,7 @@ import '../styles/sales.css'
 import '../styles/finance.css'
 
 const link = (section, id) => financeUrl + '#' + section + (id ? '/' + id : '')
+const navLabels = { overview: 'Overview', receipts: 'Receipts', approvals: 'Approvals' }
 const overviewShortcuts = {
   expenses: ['New expense', 'addCircle'],
   receipts: ['Upload receipt', 'upload'],
@@ -124,20 +125,15 @@ function Register({ view, data, tab, setTab, filtered, filters, setFilters, quer
         values={[...new Set((reallocations ? data.approvals.filter((row) => row.category === 'Budget') : data[rowView]).map((item) => item[key]).filter(Boolean))]}
         value={filters[key] || ''} formatOption={format} onChange={(value) => { setPage(0); setFilters({ ...filters, [key]: value }) }} />)}
     </div>
-    <Table label={registers[view].title} headers={[...config.fields.map(([, label]) => label), 'Actions']} rows={rows.map((row) => [row.id, [
+    <Table label={registers[view].title} headers={[...config.fields.map(([, label]) => label), ...(rowView === 'approvals' ? ['Actions'] : [])]} rows={rows.map((row) => [row.id, [
       ...config.fields.map(([key, , format], index) => index === 0
-        ? <button className="text-button" type="button" onClick={() => show(rowView, row.id)}>{row[key]}</button>
+        ? <button className="text-button" type="button" data-row-details onClick={() => show(rowView, row.id)}>{row[key]}</button>
         : ['status', 'evidence', 'priority'].includes(key) ? <Tag value={row[key]} /> : format ? format(row[key]) : row[key]),
-      rowView === 'approvals' ? <WorkspaceActions id={'finance-' + row.id} label={row.id}>
-        <button type="button" onClick={() => show(rowView, row.id)}>Review</button>
-        {row.assigned && pending(row) && <>
+      ...(rowView === 'approvals' ? [row.assigned && pending(row) && <WorkspaceActions id={'finance-' + row.id} label={row.id}>
           {row.evidence === 'Verified' && <button type="button" onClick={() => onAction('approve', row)}>Approve</button>}
           <button type="button" onClick={() => onAction('changes', row)}>Request Changes</button>
           <button type="button" onClick={() => onAction('reject', row)}>Reject</button>
-        </>}
-      </WorkspaceActions> : <div className="actions finance-row-actions">
-        <button type="button" className="text-button" onClick={() => show(rowView, row.id)}><Icon name="eye" />{['expenses', 'receipts'].includes(rowView) ? 'Review' : 'View'}</button>
-      </div>,
+      </WorkspaceActions>] : []),
     ]])} />
     <div className="admin-pagination"><small>Showing {rows.length ? current * size + 1 : 0}–{current * size + rows.length} of {filtered.length} records</small>
       <div className="actions"><AdminButton disabled={!current} onClick={() => setPage(current - 1)}>Previous</AdminButton><span>{current + 1}</span>
@@ -199,7 +195,7 @@ function Reports({ viewReport, exportReport, type, setType, department, setDepar
     <Panel title="Financial Report Catalog" note="Choose a report to preview or download.">
       <Table label="Financial report catalog" headers={['Report', 'Period', 'Last run', 'Status', 'Action']} rows={reportNames.map((name, index) => [name, [
         titleCase(name), period, (index === 4 ? '29 Sep' : '30 Sep') + ' · ' + times[index], <Tag value="Ready" />,
-        <button className="text-button" type="button" onClick={() => viewReport(name)}><Icon name="eye" />Open</button>,
+        <button className="text-button" type="button" data-row-details onClick={() => viewReport(name)}><Icon name="eye" />Open</button>,
       ]])} />
     </Panel>
     <Panel title="Quick Report Parameters" note="Generate a report from the sample records.">
@@ -227,14 +223,12 @@ export default function FinanceWorkspace() {
   const [tab, setTab] = useState(0)
   const [query, setQuery] = useState('')
   const [filters, setFilters] = useState({})
-  const [search, setSearch] = useState('')
   const [notice, setNotice] = useState('')
   const [reportType, setReportType] = useState(reportNames[0])
   const [department, setDepartment] = useState('')
   const [reportFormat, setReportFormat] = useState('PDF')
   const [files, setFiles] = useState({})
   const dialog = useRef(null)
-  const searchInput = useRef(null)
   const sequence = useRef(0)
 
   useEffect(() => {
@@ -243,21 +237,10 @@ export default function FinanceWorkspace() {
       setTab(0)
       setQuery('')
       setFilters({})
-      setSearch('')
       window.scrollTo(0, 0)
     }
-    function shortcut(event) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !dialog.current.open) {
-        event.preventDefault()
-        searchInput.current.focus()
-      }
-    }
     window.addEventListener('hashchange', navigate)
-    window.addEventListener('keydown', shortcut)
-    return () => {
-      window.removeEventListener('hashchange', navigate)
-      window.removeEventListener('keydown', shortcut)
-    }
+    return () => window.removeEventListener('hashchange', navigate)
   }, [])
   useEffect(() => {
     if (view === 'reports' && selectedId === 'general-ledger') {
@@ -284,9 +267,14 @@ export default function FinanceWorkspace() {
   ]
   const person = profile.firstName + ' ' + profile.lastName
   const linkedRecords = [...data.income, ...data.expenses, ...data.payments]
-  const searchable = Object.entries(data).flatMap(([section, records]) => records.map((row) => ({ section, row })))
-  const searchTerm = search.trim().toLowerCase()
-  const results = searchTerm ? searchable.filter(({ row }) => Object.values(row).join(' ').toLowerCase().includes(searchTerm)).slice(0, 8) : []
+  const searchEntries = [
+    ...Object.entries(financeSections).map(([section, [label]]) => ({ label: titleCase(navLabels[section] || label), url: link(section) })),
+    { label: 'Profile & Settings', url: link('settings') },
+    ...Object.entries(data).flatMap(([section, records]) => records.map((row) => ({
+      label: row.name, context: row.id + ' · ' + titleCase(navLabels[section] || financeSections[section][0]),
+      keywords: Object.values(row).join(' '), url: link(section, row.id), onSelect: () => show(section, row.id),
+    }))),
+  ]
   const rowView = view === 'payments' && tab === 1 ? 'income' : view === 'budgets' && tab === 2 ? 'approvals' : view
   const register = registers[rowView]
   const displayRows = (data[rowView] || []).map((row) => rowView === 'budgets'
@@ -411,9 +399,8 @@ export default function FinanceWorkspace() {
   }
   const creationIcon = view === 'receipts' ? 'upload' : 'userAdd'
   const navCounts = { expenses: data.expenses.filter(pending).length, receipts: missing, approvals: openRequests.length }
-  const navLabels = { overview: 'Overview', receipts: 'Receipts', approvals: 'Approvals' }
   const ledgerTable = (rows, compact = false) => <Table label="Transactions" headers={ledgerHeaders} rows={rows.map(([id, date, name, account, amount, status, section, ref]) => [id, [
-    <button className="text-button" type="button" onClick={() => show(section, ref)}>{id}</button>, dateLabel(date), name, account,
+    <button className="text-button" type="button" data-row-details onClick={() => show(section, ref)}>{id}</button>, dateLabel(date), name, account,
     (amount < 0 ? '− ' : '+ ') + (compact ? 'RWF ' + millions(Math.abs(amount)) : rwf(Math.abs(amount))), <Tag value={status} />,
   ]])} />
   const budgetUsage = (committed) => budgetRows.slice(0, 4).map((row) => [row.name, usePercent(row, committed),
@@ -437,16 +424,7 @@ export default function FinanceWorkspace() {
     </aside>
     <div className="sales-main">
       <header className="sales-header admin-top finance-header">
-        <div className="store-workspace-search" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearch('') }}
-          onKeyDown={(event) => { if (event.key === 'Escape') { setSearch(''); searchInput.current.focus() } }}>
-          <label className="admin-search"><Icon name="search" /><input ref={searchInput} type="search" aria-label="Search finance records"
-            placeholder="Search records, documents, people…" value={search} onChange={(event) => setSearch(event.target.value)} /><kbd aria-hidden="true">⌘ K</kbd></label>
-          {searchTerm && <div className="card store-search-results">
-            {results.length ? results.map(({ section, row }) => <a key={section + row.id} href={link(section, row.id)}
-              onClick={() => { setSearch(''); show(section, row.id) }}><strong>{row.name}</strong><small>{row.id} · {navLabels[section] || financeSections[section][0]}</small></a>)
-              : <p role="status">No matching finance records.</p>}
-          </div>}
-        </div>
+        <WorkspaceSearch entries={searchEntries} route={route} />
         <div className="actions"><span className="button secondary finance-period"><Icon name="calendar" />{period}<Icon name="chevronDown" /></span>
           <AdminButton icon="bell" className="button secondary finance-notifications" aria-label="Notifications" aria-haspopup="dialog" onClick={() => open('notifications')} />
           <a className="finance-profile" href={link('settings')}><span className="finance-avatar">{profile.firstName[0]}{profile.lastName[0]}</span>

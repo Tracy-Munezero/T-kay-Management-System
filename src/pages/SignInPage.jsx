@@ -59,8 +59,8 @@ export default function SignInPage() {
           <SignInVerification email={verificationEmail} onReturn={returnToSignIn} onVerified={workspaceUrl ? () => window.location.assign(workspaceUrl) : undefined} />
         ) : (
           <section className="card signin-card" aria-labelledby="signin-title">
-            <h1 id="signin-title">Sign In to Your Account</h1>
-            <p>Use the work email linked to your staff account.</p>
+            <h1 id="signin-title">Preview Sign-In</h1>
+            <p>This demo uses sample data. Use a sample email and password to try the sign-in flow.</p>
             <form onSubmit={handleSubmit}>
               <div className="signin-field">
                 <label htmlFor="work-email">Work email</label>

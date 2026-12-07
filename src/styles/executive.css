@@ -68,8 +68,6 @@
 .executive-panel .admin-table th { background: #f5f7fa; text-transform: uppercase; font-size: 0.68rem; font-weight: 750; }
 .executive-panel .admin-table td { color: var(--executive-muted); }
 .executive-panel .admin-table td:first-child { color: inherit; font-weight: 600; }
-.executive-panel .admin-table tr[data-selected] td { background: #e8efff; }
-.executive-panel .admin-table tbody tr:nth-child(even) { background: transparent; }
 .executive-pill { display: inline-flex; align-items: center; white-space: nowrap; padding: 0.18rem 0.48rem; border-radius: 2rem; font-size: 0.72rem; color: var(--tone-text, #215adc); background: var(--tone-bg, #e8efff); }
 .executive-layout [data-tone="green"] { --tone-text: #127957; --tone-bg: #e5f4ed; }
 .executive-layout [data-tone="blue"] { --tone-text: #215adc; --tone-bg: #e8efff; }

@@ -108,11 +108,7 @@ export default function AdminPage() {
       <AdminSidebar active="Users" onUnavailable={openDialog} />
 
       <div className="admin-content">
-        <AdminTop onNotifications={() => openDialog('Notifications')}>
-          <label className="admin-search">
-            <Icon name="search" /><input aria-label="Search users or roles" placeholder="Search users or roles…" value={query} onChange={(event) => changeFilter(setQuery, event.target.value)} />
-          </label>
-        </AdminTop>
+        <AdminTop onNotifications={() => openDialog('Notifications')} />
 
         {profile ? <AdminUserProfile user={profile} onBack={() => setProfileId(null)} onEdit={() => setEditorOpen(true)} onAction={openDialog} /> : <>
         <div className="admin-heading">
@@ -156,17 +152,16 @@ export default function AdminPage() {
           </div>
           <div className="admin-table" tabIndex={0} role="region" aria-label="User directory results">
             <table>
-              <thead><tr>{visibleColumns.map(([key, label]) => <th key={key} scope="col">{titleCase(label)}</th>)}<th scope="col" aria-label="Actions" /></tr></thead>
+              <thead><tr>{visibleColumns.map(([key, label]) => <th key={key} scope="col">{titleCase(label)}</th>)}</tr></thead>
               <tbody>
                 {filtered.slice(start, start + pageSize).map((user) => (
                   <tr key={user.id} className="user-directory-row" onClick={() => setProfileId(user.id)}>
                     {visibleColumns.map(([key]) => (
                       <td key={key}>{key === 'status' ? <span className="admin-status" data-status={user.status}>{user.status}</span> : key === 'name' ? <button type="button" className="user-name">{user.name}</button> : user[key]}</td>
                     ))}
-                    <td><AdminButton icon="more" aria-label={`View details for ${user.name}`} /></td>
                   </tr>
                 ))}
-                {!filtered.length && <tr><td colSpan={visibleColumns.length + 1}>No users match your filters.</td></tr>}
+                {!filtered.length && <tr><td colSpan={visibleColumns.length}>No users match your filters.</td></tr>}
               </tbody>
             </table>
           </div>

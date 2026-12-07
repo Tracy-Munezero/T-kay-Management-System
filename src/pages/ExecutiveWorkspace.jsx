@@ -1,7 +1,7 @@
 import { titleCase } from '../utils/titleCase.js'
 import { useEffect, useRef, useState } from 'react'
 import AccountSettings from '../components/AccountSettings.jsx'
-import { AdminButton, WorkspaceLogout } from '../components/AdminShell.jsx'
+import { AdminButton, WorkspaceLogout, WorkspaceSearch } from '../components/AdminShell.jsx'
 import { Brand, executiveUrl } from '../components/PageHeader.jsx'
 import Icon from '../components/Icon.jsx'
 import { downloadCsv } from '../utils/downloadCsv.js'
@@ -22,9 +22,9 @@ const colors = ['#245ee9', '#1384a0', '#7055c5', '#16815d', '#b5791f']
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
 const availability = [['Chicago DC', 91], ['Reno DC', 84], ['Atlanta DC', 79], ['Rotterdam DC', 76], ['Singapore DC', 88]]
 const ordersHeader = ['PO', 'Supplier', 'Category', 'Value', 'Need-by', 'Status']
-const forecastHeader = ['Month', 'Commit', 'Upside', 'Target']
+const forecastHeader = ['Month', 'Commit · RWF Millions', 'Upside · RWF Millions', 'Target · RWF Millions']
 const stockHeader = ['SKU', 'Description', 'Value', 'Age']
-const statementHeader = ['Line item', 'Sep actual', 'Sep budget', 'Variance', 'YTD actual', 'YTD budget']
+const statementHeader = ['Line item', 'Sep Actual · RWF Millions', 'Sep Budget · RWF Millions', 'Variance · RWF Millions', 'YTD Actual · RWF Millions', 'YTD Budget · RWF Millions']
 const reportHeader = ['Report', 'Business area', 'Owner', 'Report type']
 const executiveIdentity = { role: 'VP, Operations', department: 'Operations', workspace: 'Management / Executive', email: 'maya.chen@aperture.com' }
 
@@ -113,8 +113,8 @@ function Dashboard({ view, openAlerts }) {
   const selectedOrders = orders.filter((row) => (!scope || row[2] === scope) && (!secondary || row[1] === secondary))
   const matchingCapacity = availability.filter(([label]) => !scope || label === scope)
   const inventoryCategories = barRows.filter(([label]) => !secondary || label === secondary)
-  const channels = [['Direct enterprise', 44, '$6.6M · 44%'], ['Partner channel', 28, '$4.2M · 28%'], ['Digital commerce', 18, '$2.7M · 18%'], ['Services', 10, '$1.5M · 10%']]
-  const customers = [['Helios Systems', '$1.42M', '+14%'], ['Meridian Retail', '$1.08M', '+9%'], ['Atlas Mobility', '$0.94M', '+22%'], ['Nova Health', '$0.81M', '−3%'], ['Crestline Group', '$0.74M', '+11%']]
+  const channels = [['Direct enterprise', 44, '6.6M RWF · 44%'], ['Partner channel', 28, '4.2M RWF · 28%'], ['Digital commerce', 18, '2.7M RWF · 18%'], ['Services', 10, '1.5M RWF · 10%']]
+  const customers = [['Helios Systems', '1.42M RWF', '+14%'], ['Meridian Retail', '1.08M RWF', '+9%'], ['Atlas Mobility', '0.94M RWF', '+22%'], ['Nova Health', '0.81M RWF', '−3%'], ['Crestline Group', '0.74M RWF', '+11%']]
   const exportDashboard = () => downloadCsv(view + '.csv', ['Metric', 'Value', 'Change', 'Context'], dashboard.metrics.map((row) => row.slice(0, 4)))
   const reportLink = (label, view, item) => <a href={link(view, item)}>{titleCase(label)}</a>
   const shortAction = (label, alternateLabel) => <button type="button" className="text-button" onClick={() => setAlternate(!alternate)}>{titleCase(alternate ? alternateLabel : label)}</button>
@@ -132,7 +132,7 @@ function Dashboard({ view, openAlerts }) {
         <Filter label="Location" options={['All locations', ...availability.map(([label]) => label)]} value={scope || 'All locations'} onChange={(value) => setScope(value === 'All locations' ? '' : value)} />
         <Filter label="Category" options={['All categories', ...barRows.map(([label]) => label)]} value={secondary || 'All categories'} onChange={(value) => setSecondary(value === 'All categories' ? '' : value)} />
       </>}
-      {view === 'finance' && <span className="executive-period">Consolidated · USD</span>}
+      {view === 'finance' && <span className="executive-period">Consolidated · RWF</span>}
       <Export onClick={exportDashboard} />
     </Heading>
     <div className="executive-metrics" style={{ '--metric-count': view === 'overview' ? 4 : dashboard.metrics.length }}>
@@ -153,14 +153,14 @@ function Dashboard({ view, openAlerts }) {
           target={target} comparison={view === 'finance' ? (alternate ? [10, 28] : [10, 14, 17, 24, 28, 36]) : alternate && view === 'procurement' ? [18, 30, 22, 38, 44, 61] : undefined}
           labels={view === 'sales' ? (alternate ? ['Jul', 'Aug', 'Sep'] : weeks) : view === 'finance' && alternate ? ['Q2', 'Q3'] : months} />
       </Panel>
-      {view === 'finance' && <Panel title="Actual vs Budget" note="September result · $M">
-        <ProgressList items={[[ 'Revenue', 84, '$5.7 / $5.5'], ['Gross profit', 37, '$2.5 / $2.3'], ['Operating expense', 24, '$1.6 / $1.7'], ['EBITDA', 16, '$1.1 / $0.9']]} />
+      {view === 'finance' && <Panel title="Actual vs Budget" note="September result · RWF Millions">
+        <ProgressList items={[[ 'Revenue', 84, '5.7 RWF / 5.5 RWF'], ['Gross profit', 37, '2.5 RWF / 2.3 RWF'], ['Operating expense', 24, '1.6 RWF / 1.7 RWF'], ['EBITDA', 16, '1.1 RWF / 0.9 RWF']]} />
       </Panel>}
       <Panel title={barTitle} note={barNote}><Bars rows={view === 'inventory' ? inventoryCategories : showBars} summary={scope || secondary ? '' : summary} /></Panel>
-      {view === 'overview' && <Panel title="Cash-Flow Snapshot" note="September · $M"><Summary rows={cash} /></Panel>}
+      {view === 'overview' && <Panel title="Cash-Flow Snapshot" note="September · RWF Millions"><Summary rows={cash} /></Panel>}
       {view === 'sales' && <Panel title="Pipeline Funnel" note="Weighted coverage · 3.2×">
         <ul className="executive-funnel">{[['Qualified pipeline', 31.8, 100], ['Proposal', 18.4, 88], ['Negotiation', 10.2, 76], ['Commit', 7.4, 62], ['Closed won', 5.8, 48]].map(([label, value, width]) => <li key={label}>
-          <strong style={{ width: width + '%' }}>${value}M</strong><small>{label}</small></li>)}</ul>
+          <strong style={{ width: width + '%' }}>{value}M RWF</strong><small>{label}</small></li>)}</ul>
       </Panel>}
       {view === 'inventory' && <Panel title="Location Capacity" note="Utilization by distribution center"><ProgressList items={matchingCapacity} /></Panel>}
       {view === 'procurement' && <Panel title="Supplier Performance Matrix" note="Quality score × delivery score">
@@ -178,8 +178,8 @@ function Dashboard({ view, openAlerts }) {
     {view === 'sales' && <div className="executive-panels executive-secondary-panels">
       <Panel title="Channel & Category Mix" note="Share of recognized revenue"><ProgressList items={channels.filter(([label]) => !secondary || label === secondary)} /></Panel>
       <Panel title="Top Customers" note="Quarter-to-date revenue"><DataTable label="Top customers" headers={['Customer', 'Revenue', 'Growth']} rows={customers} /></Panel>
-      <div id="executive-forecast"><Panel title="Forecast by Month" note="Manager commit and upside · $M" action={<button type="button" className="text-button" onClick={() => downloadCsv('forecast.csv', forecastHeader, forecast)}>Export Forecast</button>}>
-        <DataTable label="Forecast by month" headers={forecastHeader} rows={forecast} /><p className="executive-callout">Q4 commit is $0.6M below target.</p>
+      <div id="executive-forecast"><Panel title="Forecast by Month" note="Manager commit and upside · RWF Millions" action={<button type="button" className="text-button" onClick={() => downloadCsv('forecast.csv', forecastHeader, forecast)}>Export Forecast</button>}>
+        <DataTable label="Forecast by month" headers={forecastHeader} rows={forecast} /><p className="executive-callout">Q4 commit is 0.6M RWF below target.</p>
       </Panel></div>
     </div>}
     {view === 'procurement' && <div className="executive-panels executive-wide-left">
@@ -189,13 +189,13 @@ function Dashboard({ view, openAlerts }) {
       <Panel title="Risk & Exceptions" note="Supplier and purchase-order exceptions" action={<button type="button" className="text-button" onClick={() => openAlerts('Risk & exceptions', risks)}>Open Work Queue</button>}><AlertList rows={risks} /></Panel>
     </div>}
     {view === 'inventory' && <div className="executive-panels executive-secondary-panels">
-      <Panel title="Aging Analysis" note="Inventory value by age bucket"><Summary rows={[[ '0–30 days · 48.9%', '$7.24M'], ['31–60 days · 25.1%', '$3.72M'], ['61–90 days · 12.6%', '$1.86M'], ['91–180 days · 8.0%', '$1.18M'], ['180+ days · 5.4%', '$0.80M']]} /></Panel>
+      <Panel title="Aging Analysis" note="Inventory value by age bucket"><Summary rows={[[ '0–30 days · 48.9%', '7.24M RWF'], ['31–60 days · 25.1%', '3.72M RWF'], ['61–90 days · 12.6%', '1.86M RWF'], ['91–180 days · 8.0%', '1.18M RWF'], ['180+ days · 5.4%', '0.80M RWF']]} /></Panel>
       <Panel title="Reorder Alerts" note="Items projected below safety stock" action={<button type="button" className="text-button" onClick={() => openAlerts('Reorder alerts', reorder)}>Review Alerts</button>}><AlertList rows={reorder} /></Panel>
       <Panel title="Slow-Moving Items" note="Highest working-capital opportunity" action={<button type="button" className="text-button" onClick={() => downloadCsv('slow-moving-items.csv', stockHeader, slowStock)}>Export List</button>}><DataTable label="Slow-moving items" headers={stockHeader} rows={slowStock} /></Panel>
     </div>}
     {view === 'finance' && <div className="executive-panels executive-wide-right">
-      <Panel title="Cash-Flow Summary" note="Year-to-date cash movement"><Summary rows={[[ 'Beginning cash', '$18.6M'], ...cash.slice(0, 3), ['FX and other', '$0.0M'], cash[4]]} /></Panel>
-      <Panel title="Financial Statement" note="Consolidated P&L · $M" action={<button type="button" className="text-button" onClick={() => downloadCsv('financial-statement.csv', statementHeader, statement)}>Export Statement</button>}>
+      <Panel title="Cash-Flow Summary" note="Year-to-date cash movement"><Summary rows={[[ 'Beginning cash', '18.6M RWF'], ...cash.slice(0, 3), ['FX and other', '0.0M RWF'], cash[4]]} /></Panel>
+      <Panel title="Financial Statement" note="Consolidated P&L · RWF Millions" action={<button type="button" className="text-button" onClick={() => downloadCsv('financial-statement.csv', statementHeader, statement)}>Export Statement</button>}>
         <DataTable label="Financial statement" headers={statementHeader} rows={statement} />
       </Panel>
     </div>}
@@ -231,7 +231,7 @@ function Scorecard() {
     <div className="executive-panels executive-wide-left">
       <Panel title={category + ' scorecard'} note={'September 2026 · ' + filtered.length + ' KPIs'} action={<button type="button" className="text-button" onClick={() => setShowTrend(!showTrend)}>{showTrend ? 'Hide Trend Column' : 'Show Trend Column'}</button>}>
         <Table label="KPI scorecard" headers={headers} rows={filtered.map(([name, group, value, target, variance, status, person, trend]) => [name, [
-          <button type="button" className="text-button executive-record" aria-pressed={current?.[0] === name} onClick={() => setSelected(name)}>{titleCase(name)}<small>{group}</small></button>,
+          <button type="button" data-row-details className="text-button executive-record" aria-pressed={current?.[0] === name} onClick={() => setSelected(name)}>{titleCase(name)}<small>{group}</small></button>,
           value, target, variance, <Pill tone={statusTone(status)}>{status}</Pill>, person, ...(showTrend ? [trend] : []),
         ], current?.[0] === name])} />
       </Panel>
@@ -286,7 +286,7 @@ function ReportCenter({ schedules, saved, setSaved }) {
         <div className="executive-tabs actions"><button type="button" aria-pressed={!onlySaved} onClick={() => setOnlySaved(false)}>Recent</button>
           <button type="button" aria-pressed={onlySaved} onClick={() => setOnlySaved(true)}>Saved · {saved.length}</button></div>
         <DataTable label="Recent and saved reports" headers={['Report', 'Business area', 'Owner', 'Actions']} rows={reportRows.map((report) => [
-          <a href={link(report[4])}>{titleCase(report[0])}</a>, report[1], report[2], <div className="actions executive-report-actions"><a href={link(report[4])}><Icon name="eye" />View</a><button className="text-button" onClick={() => exportReport(report)}><Icon name="download" />Export</button><a href={link('schedule', report[0])}><Icon name="calendar" />Schedule</a></div>,
+          <a data-row-details href={link(report[4])}>{titleCase(report[0])}</a>, report[1], report[2], <div className="actions executive-report-actions"><button className="text-button" onClick={() => exportReport(report)}><Icon name="download" />Export</button><a href={link('schedule', report[0])}><Icon name="calendar" />Schedule</a></div>,
         ])} />
       </Panel>
       <Panel title="Scheduled Reports" note={schedules.filter(({ status }) => status === 'Active').length + ' active in the sample'} action={<a href={link('schedule')}>New Schedule</a>}>
@@ -318,7 +318,7 @@ function firstDelivery({ timezone, frequency, day, time }) {
 function Schedule({ initialReport, onSave, owner }) {
   const [form, setForm] = useState({
     name: initialReport || 'Monday executive performance brief', report: initialReport || 'Executive performance pack',
-    unit: 'Consolidated enterprise', period: 'Previous completed week', filters: 'Region: All · Currency: USD',
+    unit: 'Consolidated enterprise', period: 'Previous completed week', filters: 'Region: All · Currency: RWF',
     recipients: '', format: 'PDF', frequency: 'Weekly', day: 'Monday', time: '07:00', timezone: 'America/New_York', message: '',
   })
   const recipients = form.recipients.split(',').map((value) => value.trim()).filter(Boolean)
@@ -342,7 +342,7 @@ function Schedule({ initialReport, onSave, owner }) {
           <div className="executive-fields">{field('name', 'Report name *')}{field('report', 'Report type *', reports.map(([name]) => name))}</div>
           <div className="executive-fields">{field('unit', 'Business unit *', ['Consolidated enterprise', ...dashboards.overview.bars[2].map(([name]) => name)])}
             {field('period', 'Reporting period *', ['Previous completed week', 'Previous month', 'Quarter to date', 'Year to date'])}
-            {field('filters', 'Additional filters', ['Region: All · Currency: USD', 'Region: NA · Currency: USD', 'Region: EMEA · Currency: USD', 'Region: APAC · Currency: USD'])}
+            {field('filters', 'Additional filters', ['Region: All · Currency: RWF', 'Region: NA · Currency: RWF', 'Region: EMEA · Currency: RWF', 'Region: APAC · Currency: RWF'])}
           </div>
         </Panel>
         <Panel title="Recipients & Format" note="Choose who receives the report and its file format.">
@@ -449,7 +449,7 @@ export default function ExecutiveWorkspace() {
       </div>
     </aside>
     <div className="sales-main">
-      <header className="sales-header admin-top executive-header"><div className="actions"><strong>Aperture Industries</strong><Pill tone="green">Sample data</Pill></div>
+      <header className="sales-header admin-top executive-header"><div className="actions"><strong>T-Kay Investment Ltd</strong><Pill tone="green">Sample Data · RWF</Pill> <WorkspaceSearch entries={[...sections.map(([id, label]) => ({ label: titleCase(label), url: link(id) })), { label: 'Profile & Settings', url: link('settings') }]} /></div>
         <div className="actions"><span className="executive-snapshot"><small>Reporting snapshot</small><strong>September 2026</strong></span>
           <AdminButton icon="bell" aria-label="Notifications" aria-haspopup="dialog" onClick={() => openAlerts('Executive alerts', insights)} />
           <a className="executive-profile" href={link('settings')}><span className="executive-avatar">{profile.firstName[0]}{profile.lastName[0]}</span><span>{owner}<small>VP, Operations</small></span></a>

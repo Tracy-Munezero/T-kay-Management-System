@@ -23,8 +23,8 @@
 .records-danger svg { color: #a52c2c; }
 .admin-layout [data-status="purple"] { background: #ebe6f6; color: #55468a; }
 .admin-layout [data-status="teal"] { background: #d9f1ec; color: #086860; }
-.records-table tbody tr[data-selected="true"] { background: #e7f1f5; }
 .records-table .text-button { text-align: start; }
+.records-table .audit-action { color: inherit; font: inherit; }
 .records-audit-grid { display: grid; grid-template-columns: minmax(0, 2.55fr) minmax(15rem, 1fr); gap: var(--space-default); }
 .records-severity { margin-block: var(--space-default); }
 .records-severity button { border: 1px solid transparent; font-size: var(--font-tiny); }

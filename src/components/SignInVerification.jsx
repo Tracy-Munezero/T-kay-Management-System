@@ -84,7 +84,7 @@ export default function SignInVerification({ email, onReturn, onVerified }) {
       <section className="card signin-card recovery-card verification-card" aria-labelledby="verification-title">
         <span className="signin-role-icon"><Icon name="shield" /></span>
         <h1 id="verification-title" ref={heading} tabIndex={-1}>{invalid ? 'Let’s Try a New Code' : 'Verify Your Sign-In'}</h1>
-        <p>{invalid ? `Complete the security check for ${email}.` : 'Enter the one-time code from your work email to continue.'} For this preview, use <strong>{previewCode}</strong>.</p>
+        <p>{invalid ? `Complete the security check for ${email}.` : 'Enter the sample verification code to continue. This preview does not send email.'} For this preview, use <strong>{previewCode}</strong>.</p>
 
         {!invalid && (
           <div className="verification-email">
